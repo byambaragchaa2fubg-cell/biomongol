@@ -1,5 +1,73 @@
-import type { Config, Context } from "@netlify/server";
-import { getStore } from "@netlify/blobs";
+import fs from "node:fs";
+import path from "node:path";
+
+const MEDIA_DIR = path.resolve("uploads");
+fs.mkdirSync(path.join(MEDIA_DIR, "meta"), { recursive: true });
+
+const media = {
+  async get(key: string, opts?: { type?: "json" | "arrayBuffer" }) {
+    const p = path.join(MEDIA_DIR, key);
+    if (!fs.existsSync(p)) return null;
+    const buf = fs.readFileSync(p);
+    if (opts?.type === "json") return JSON.parse(buf.toString("utf8"));
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  },
+  async getMetadata(key: string) {
+    const mp = path.join(MEDIA_DIR, key + ".meta.json");
+    if (!fs.existsSync(mp)) return null;
+    return { metadata: JSON.parse(fs.readFileSync(mp, "utf8")) };
+  },
+  async getWithMetadata(key: string) {
+    const p = path.join(MEDIA_DIR, key);
+    if (!fs.existsSync(p)) return null;
+    return { data: fs.createReadStream(p) as unknown as ReadableStream };
+  },
+  async set(key: string, data: ArrayBuffer, opts?: { metadata?: unknown }) {
+    const p = path.join(MEDIA_DIR, key);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, Buffer.from(data));
+    if (opts?.metadata) fs.writeFileSync(p + ".meta.json", JSON.stringify(opts.metadata));
+  },
+  async setJSON(key: string, data: unknown) {
+    const p = path.join(MEDIA_DIR, key);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, JSON.stringify(data));
+  },
+};
+
+const MEDIA_DIR = path.resolve("uploads");
+fs.mkdirSync(path.join(MEDIA_DIR, "meta"), { recursive: true });
+
+const media = {
+  async get(key: string, opts?: { type?: "json" | "arrayBuffer" }) {
+    const p = path.join(MEDIA_DIR, key);
+    if (!fs.existsSync(p)) return null;
+    const buf = fs.readFileSync(p);
+    if (opts?.type === "json") return JSON.parse(buf.toString("utf8"));
+    return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+  },
+  async getMetadata(key: string) {
+    const mp = path.join(MEDIA_DIR, key + ".meta.json");
+    if (!fs.existsSync(mp)) return null;
+    return { metadata: JSON.parse(fs.readFileSync(mp, "utf8")) };
+  },
+  async getWithMetadata(key: string) {
+    const p = path.join(MEDIA_DIR, key);
+    if (!fs.existsSync(p)) return null;
+    return { data: fs.createReadStream(p) as unknown as ReadableStream };
+  },
+  async set(key: string, data: ArrayBuffer, opts?: { metadata?: unknown }) {
+    const p = path.join(MEDIA_DIR, key);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, Buffer.from(data));
+    if (opts?.metadata) fs.writeFileSync(p + ".meta.json", JSON.stringify(opts.metadata));
+  },
+  async setJSON(key: string, data: unknown) {
+    const p = path.join(MEDIA_DIR, key);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, JSON.stringify(data));
+  },
+};
 import { and, eq, inArray, lt, or } from "drizzle-orm";
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from "node:crypto";
 import { db } from "../../db/index.ts";
@@ -611,11 +679,7 @@ async function handleMedia(req: Request, me: SessionUser, parts: string[]) {
 
 /* ----------------------------- router ----------------------------- */
 
-export default async (req: Request, _context: Context) => {
-  const url = new URL(req.url);
-  const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
-
-  try {
+export default async (req: Request) => {
     await ensureSeeded();
 
     // Public auth endpoints
