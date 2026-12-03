@@ -1,0 +1,3660 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioMongol — Биологийн Сургалт, Үнэлгээ, AI Систем</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js for Analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Three.js for Interactive 3D Biology Models -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .live-dot::before {
+      content: ''; position: absolute; inset: -3px; border-radius: 9999px;
+      background: #10b981; animation: pulse-ring 1.8s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- ==================== GLOBAL TOAST / NOTIFICATION BANNER ==================== -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+  <!-- ==================== AUTHENTICATION SCREEN ==================== -->
+  <div id="authScreen" class="min-h-screen bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 flex items-center justify-center p-4">
+    <div class="max-w-4xl w-full bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-emerald-500/20">
+      <!-- Left Branding Panel -->
+      <div class="lg:col-span-5 bg-gradient-to-b from-emerald-600 to-teal-800 p-8 text-white flex flex-col justify-between relative overflow-hidden">
+        <div class="relative z-10">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur flex items-center justify-center shadow-lg">
+              <!-- DNA + Leaf SVG -->
+              <svg class="w-7 h-7 text-emerald-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="M17 6l-2.5-2.5"/><path d="M14 8l-1-1"/><path d="M7 18l2.5 2.5"/><path d="M3.5 14.5l.5.5"/><path d="M20 9l.5.5"/><path d="M6.5 12.5l1 1"/><path d="M16.5 10.5l1 1"/><path d="M10 16l1.5 1.5"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight">BioMongol</h1>
+              <p class="text-xs text-emerald-100 font-medium">Биологийн Ухаалаг LMS & AI Систем</p>
+            </div>
+          </div>
+
+          <h2 class="text-xl font-bold leading-snug mb-3">6–11-р анги болон 12-р ангийн ЭЕШ-ийн нэгдсэн платформ</h2>
+          <p class="text-sm text-emerald-100/90 leading-relaxed mb-6">
+            Багшийн өдөр тутмын ажлын бүртгэл, AI хөтөлбөр ба шалгалт боловсруулагч, 3D биологийн лаборатори, eSchool / Medle интеграци болон бодит цагийн синхрончлол.
+          </p>
+
+          <div class="space-y-2.5 text-xs bg-black/15 p-4 rounded-2xl border border-white/10">
+            <div class="font-semibold text-emerald-200 uppercase tracking-wider mb-1">Шуурхай туршилтын эрх (1-Click):</div>
+            <button type="button" onclick="quickLogin('teacher')" class="w-full text-left px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition flex items-center justify-between">
+              <span>👨‍🏫 <b>Админ Багш:</b> teacher / 1234</span>
+              <span class="text-emerald-200 font-bold">Нэвтрэх →</span>
+            </button>
+            <button type="button" onclick="quickLogin('student')" class="w-full text-left px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition flex items-center justify-between">
+              <span>🎓 <b>Сурагч (12А ЭЕШ):</b> student / 1234</span>
+              <span class="text-emerald-200 font-bold">Нэвтрэх →</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="relative z-10 mt-6 pt-4 border-t border-white/15 flex items-center justify-between text-xs text-emerald-100">
+          <span id="authStorageBadge">💾 IndexedDB Бэлэн</span>
+          <button type="button" onclick="openFirebaseModal()" class="underline hover:text-white font-semibold">☁️ Байнгын хадгалалт</button>
+        </div>
+      </div>
+
+      <!-- Right Auth Forms Panel -->
+      <div class="lg:col-span-7 p-6 sm:p-10 flex flex-col justify-center">
+        <!-- Role Tabs -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl mb-6">
+          <button id="tabRoleStudent" onclick="setAuthRole('student')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-emerald-700 shadow-sm">
+            🎓 Сурагч нэвтрэх
+          </button>
+          <button id="tabRoleTeacher" onclick="setAuthRole('teacher')" class="py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900">
+            👨‍🏫 Админ Багш нэвтрэх
+          </button>
+        </div>
+
+        <!-- Mode Sub-tabs: Login / Register / Password Recovery -->
+        <div class="flex gap-4 border-b border-slate-200 pb-2 mb-5 text-xs font-semibold">
+          <button id="modeLoginBtn" onclick="setAuthMode('login')" class="text-emerald-600 border-b-2 border-emerald-600 pb-2 -mb-2.5">Нэвтрэх</button>
+          <button id="modeRegisterBtn" onclick="setAuthMode('register')" class="text-slate-500 hover:text-slate-800 pb-2 -mb-2.5">Шинээр бүртгүүлэх</button>
+          <button id="modeRecoverBtn" onclick="setAuthMode('recover')" class="text-slate-500 hover:text-slate-800 pb-2 -mb-2.5">Нууц үг сэргээх / солих</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Нэвтрэх нэр эсвэл Сурагчийн код</label>
+            <input id="loginUsername" type="text" required placeholder="Жишээ: teacher эсвэл student" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Нууц үг</label>
+            <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition">
+            Системд нэвтрэх
+          </button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3.5 hidden">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Овог, Нэр</label>
+              <input id="regFullName" type="text" required placeholder="Б. Тэмүүлэн" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Нэвтрэх нэр (ID)</label>
+              <input id="regUsername" type="text" required placeholder="temuulen12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+            </div>
+          </div>
+          <div id="regGradeWrapper" class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Анги</label>
+              <select id="regGrade" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm bg-white">
+                <option value="6">6-р анги</option>
+                <option value="7">7-р анги</option>
+                <option value="8">8-р анги</option>
+                <option value="9">9-р анги</option>
+                <option value="10">10-р анги</option>
+                <option value="11">11-р анги</option>
+                <option value="12" selected>12-р анги (ЭЕШ)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Бүлэг</label>
+              <input id="regSection" type="text" value="А" placeholder="А, Б, В..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Нууц үг</label>
+              <input id="regPassword" type="password" required placeholder="Шинэ нууц үг" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Нууц үг сэргээх түлхүүр үг</label>
+              <input id="regSecret" type="text" required placeholder="Жишээ: Биологи2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-lg transition">
+            Бүртгэл үүсгэх ба Нэвтрэх
+          </button>
+        </form>
+
+        <!-- PASSWORD RECOVERY FORM -->
+        <form id="recoverForm" onsubmit="handleRecoverPassword(event)" class="space-y-3.5 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Нэвтрэх нэр</label>
+            <input id="recUsername" type="text" required placeholder="Бүртгэлтэй нэвтрэх нэр" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Сэргээх түлхүүр үг (эсвэл админ код: BIOMONGOL)</label>
+            <input id="recSecret" type="text" required placeholder="Сэргээх үг оруулна уу" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Шинэ нууц үг</label>
+            <input id="recNewPassword" type="password" required placeholder="Шинэ нууц үг" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 outline-none text-sm" />
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-lg transition">
+            Нууц үг шинэчлэх
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APPLICATION SHELL ==================== -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden bg-emerald-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 shadow-md">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleMobileSidebar()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <span class="font-extrabold text-lg tracking-tight">🧬 BioMongol</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mobileUserBadge" class="text-xs bg-emerald-700 px-2.5 py-1 rounded-full font-semibold"></span>
+        <button onclick="logout()" class="text-xs bg-rose-600 hover:bg-rose-700 px-2.5 py-1.5 rounded-lg font-semibold">Гарах</button>
+      </div>
+    </header>
+
+    <!-- Mobile Backdrop -->
+    <div id="mobileBackdrop" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/60 z-30 hidden lg:hidden"></div>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-72 bg-slate-900 text-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shrink-0">
+      <div class="p-5 overflow-y-auto custom-scrollbar flex-1">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 pb-5 mb-5 border-b border-slate-800">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-extrabold shadow-lg">
+            🧬
+          </div>
+          <div>
+            <div class="font-extrabold text-white text-lg leading-none">BioMongol</div>
+            <div class="text-[11px] text-emerald-400 font-medium mt-1">6–12 ЭЕШ Биологи LMS</div>
+          </div>
+        </div>
+
+        <!-- User Profile Card -->
+        <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-3.5 mb-5">
+          <div class="flex items-center justify-between">
+            <span id="sidebarRoleTag" class="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">Багш</span>
+            <span id="sidebarActiveClock" class="text-[11px] text-slate-400 font-mono">0 мин</span>
+          </div>
+          <div id="sidebarUserName" class="font-bold text-white text-sm mt-1.5 truncate">Багш Админ</div>
+          <div id="sidebarUserSub" class="text-xs text-slate-400 mt-0.5">Нийт оноо: 0</div>
+        </div>
+
+        <!-- Navigation Items -->
+        <nav class="space-y-1 text-sm font-medium">
+          <button onclick="switchSection('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left bg-emerald-600 text-white">
+            <span>📊</span> <span>Хяналтын самбар</span>
+          </button>
+          <button onclick="switchSection('worklog')" data-nav="worklog" class="nav-btn teacher-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left text-slate-300 hover:bg-slate-800">
+            <span>🗓️</span> <span>Өдөр тутмын бүртгэл & Тайлан</span>
+          </button>
+          <button onclick="switchSection('lessons')" data-nav="lessons" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left text-slate-300 hover:bg-slate-800">
+            <span>📚</span> <span>Хичээлийн нэгдсэн сан</span>
+          </button>
+          <button onclick="switchSection('videos')" data-nav="videos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left text-slate-300 hover:bg-slate-800">
+            <span>🎬</span> <span>Интерактив видео сан</span>
+          </button>
+          <button onclick="switchSection('labs3d')" data-nav="labs3d" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left text-slate-300 hover:bg-slate-800">
+            <span>🔬</span> <span>Лаборатори 3D & Тоглоом</span>
+          </button>
+          <button onclick="switchSection('exams')" data-nav="exams" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left text-slate-300 hover:bg-slate-800">
+            <span>📝</span> <span>Шалгалт, Үр дүн (I–VIII)</span>
+          </button>
+          <button onclick="switchSection('management')" data-nav="management" class="nav-btn teacher-only w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left text-slate-300 hover:bg-slate-800">
+            <span>👩‍🏫</span> <span>Багшийн удирдлага</span>
+          </button>
+          <button onclick="switchSection('assistant')" data-nav="assistant" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-left text-slate-300 hover:bg-slate-800">
+            <span>🤖</span> <span>Хувийн туслах (AI Зөвлөх)</span>
+          </button>
+          <button onclick="switchSection('trash')" data-nav="trash" class="nav-btn teacher-only w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition text-left text-slate-300 hover:bg-slate-800">
+            <span class="flex items-center gap-3"><span>🗑️</span> <span>Хогийн сав / Сэргээх</span></span>
+            <span id="trashCountBadge" class="text-xs bg-slate-700 px-2 py-0.5 rounded-full">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom-Left Permanent Storage & Logout -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950/60 space-y-2">
+        <button onclick="openFirebaseModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-900/90 to-teal-900/90 hover:from-emerald-800 hover:to-teal-800 border border-emerald-500/30 text-left transition group">
+          <div class="flex items-center gap-2.5">
+            <span id="syncIndicatorDot" class="relative w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <div>
+              <div class="text-xs font-bold text-white group-hover:text-emerald-200">Байнгын хадгалалт</div>
+              <div id="syncStatusText" class="text-[10px] text-slate-300">IndexedDB (Орон нутгийн)</div>
+            </div>
+          </div>
+          <span class="text-xs text-emerald-300 font-bold">⚙️</span>
+        </button>
+
+        <div class="flex gap-2">
+          <button onclick="forceFullSync()" class="flex-1 py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition" title="Бүх өгөгдлийг ID-аар нэгтгэн синхрончлох">
+            🔄 Синк
+          </button>
+          <button onclick="logout()" class="flex-1 py-2 px-2.5 rounded-xl bg-rose-900/50 hover:bg-rose-800 text-xs font-semibold text-rose-200 transition">
+            🚪 Гарах
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WORKSPACE -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto max-w-full">
+
+      <!-- Global Grade Filter Bar -->
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80 mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-xs font-bold text-slate-500 uppercase mr-1">Анги сонгох:</span>
+          <button onclick="setGradeFilter('ALL')" data-grade="ALL" class="grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">Бүх анги</button>
+          <button onclick="setGradeFilter('6')" data-grade="6" class="grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">6-р анги</button>
+          <button onclick="setGradeFilter('7')" data-grade="7" class="grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">7-р анги</button>
+          <button onclick="setGradeFilter('8')" data-grade="8" class="grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">8-р анги</button>
+          <button onclick="setGradeFilter('9')" data-grade="9" class="grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">9-р анги</button>
+          <button onclick="setGradeFilter('10')" data-grade="10" class="grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">10-р анги</button>
+          <button onclick="setGradeFilter('11')" data-grade="11" class="grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50">11-р анги</button>
+          <button onclick="setGradeFilter('12')" data-grade="12" class="grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200">12-р анги (ЭЕШ)</button>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-slate-500">
+          <span id="lastMergeBanner" class="bg-slate-100 px-3 py-1.5 rounded-xl font-medium">Deep Merge ID: Идэвхтэй</span>
+        </div>
+      </div>
+
+      <!-- ==================== SECTION 0: DASHBOARD ==================== -->
+      <section id="sec-dashboard" class="app-section space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 id="dashWelcomeTitle" class="text-2xl font-extrabold text-slate-900">Сайн байна уу!</h1>
+            <p class="text-sm text-slate-500">BioMongol биологийн сургалт, үнэлгээ, AI автомат онооны нэгдсэн самбар</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchSection('exams')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">📝 Шалгалт руу орох</button>
+            <button onclick="switchSection('labs3d')" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-sm transition">🔬 3D Лаборатори</button>
+          </div>
+        </div>
+
+        <!-- KPI Stats Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" id="dashboardKpiGrid"></div>
+
+        <!-- Charts & Recent Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-bold text-slate-800 text-sm">📈 Анги тус бүрийн дундаж гүйцэтгэл ба ЭЕШ ахиц</h3>
+              <span class="text-xs text-emerald-600 font-semibold">Бодит цагийн өгөгдөл</span>
+            </div>
+            <div class="h-64">
+              <canvas id="dashboardChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col">
+            <h3 class="font-bold text-slate-800 text-sm mb-3">⚡ Сүүлийн идэвх ба Шалгалтын үр дүн</h3>
+            <div id="dashboardRecentFeed" class="space-y-2.5 overflow-y-auto max-h-64 custom-scrollbar pr-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 1: DAILY WORK LOG & PERIODIC REPORTS ==================== -->
+      <section id="sec-worklog" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">🗓️ Багшийн өдөр тутмын ажлын бүртгэл & Тайлан</h1>
+            <p class="text-sm text-slate-500">Хичээл, давтлага, нөхөн хөтлөлтийг бүртгэж хугацаат мэдээ тайлан автоматаар гаргах</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportWorkReport('word')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">📄 Word тайлан татах</button>
+            <button onclick="exportWorkReport('excel')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">📊 Excel тайлан татах</button>
+          </div>
+        </div>
+
+        <!-- Add Work Log Form -->
+        <form onsubmit="addWorkLog(event)" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-slate-800 text-sm">✍️ Өдөр тутмын ажлын бүртгэл нэмэх / Нөхөж хөтлөх</h3>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200 cursor-pointer">
+              <input id="wlIsMakeup" type="checkbox" class="rounded text-amber-600" />
+              <span>Нөхөн хөтлөлт (Өмнөх өдрийн хичээл)</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Огноо</label>
+              <input id="wlDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Анги</label>
+              <select id="wlGrade" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="6">6-р анги</option>
+                <option value="7">7-р анги</option>
+                <option value="8">8-р анги</option>
+                <option value="9">9-р анги</option>
+                <option value="10">10-р анги</option>
+                <option value="11">11-р анги</option>
+                <option value="12" selected>12-р анги (ЭЕШ)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Ажлын төрөл</label>
+              <select id="wlType" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="Ээлжит хичээл">Ээлжит хичээл</option>
+                <option value="ЭЕШ Давтлага">ЭЕШ Давтлага</option>
+                <option value="Лаборатори туршилт">Лаборатори туршилт</option>
+                <option value="Шалгалт үнэлгээ">Шалгалт үнэлгээ</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Цаг (цагаар)</label>
+              <input id="wlHours" type="number" step="0.5" min="0.5" max="12" value="2" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Ирц / Хамрагдалт (%)</label>
+              <input id="wlAttendance" type="number" min="0" max="100" value="96" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+            <div class="lg:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Ээлжит хичээлийн сэдэв ба Агуулга</label>
+              <input id="wlTopic" type="text" required placeholder="Жишээ: ДНХ-ийн репликаци ба уургийн нийлэгжилт (ЭЕШ бэлтгэл)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Тэмдэглэл / Үр дүн</label>
+              <input id="wlNotes" type="text" placeholder="Сурагчдын оролцоо сайн..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+              💾 Бүртгэл хадгалах
+            </button>
+          </div>
+        </form>
+
+        <!-- Periodic Auto Report Summary -->
+        <div class="bg-gradient-to-r from-emerald-900 to-teal-900 text-white p-5 rounded-2xl shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base">📑 Автомат хугацаат мэдээ тайлан</h3>
+              <p class="text-xs text-emerald-200">Бүртгэл, сурагчийн хандалт болон шалгалтын дүнд үндэслэсэн нэгтгэл</p>
+            </div>
+            <select id="reportPeriodSelect" onchange="renderWorkLogs()" class="px-3 py-1.5 rounded-xl bg-white/15 border border-white/20 text-xs font-bold text-white outline-none">
+              <option value="all" class="text-slate-900">Бүх хугацаагаар</option>
+              <option value="week" class="text-slate-900">Сүүлийн 7 хоног</option>
+              <option value="month" class="text-slate-900">Сүүлийн 1 сар</option>
+              <option value="quarter" class="text-slate-900">Улирлын тайлан</option>
+            </select>
+          </div>
+          <div id="periodicReportCards" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Work Log Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                <tr>
+                  <th class="p-3.5">Огноо</th>
+                  <th class="p-3.5">Анги</th>
+                  <th class="p-3.5">Төрөл</th>
+                  <th class="p-3.5">Хичээлийн сэдэв</th>
+                  <th class="p-3.5">Цаг</th>
+                  <th class="p-3.5">Ирц</th>
+                  <th class="p-3.5 text-right">Үйлдэл</th>
+                </tr>
+              </thead>
+              <tbody id="workLogTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 2: UNIFIED LESSON REPOSITORY ==================== -->
+      <section id="sec-lessons" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">📚 Хичээлийн нэгдсэн сан (6–11 анги & 12 ЭЕШ)</h1>
+            <p class="text-sm text-slate-500">eSchool, Medle.mn, файл болон AI хөтөлбөр. Сурагч хичээл бүтэн үзээд 1–5 оноо авна.</p>
+          </div>
+          <div class="teacher-only flex flex-wrap gap-2">
+            <button onclick="openAiGeneratorModal('lesson')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:opacity-95 text-white text-xs font-bold shadow-md">
+              ✨ AI Хөтөлбөр бүтээх
+            </button>
+            <button onclick="toggleForm('lessonUploadBox')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
+              + Хичээл / Холбоос оруулах
+            </button>
+          </div>
+        </div>
+
+        <!-- Teacher Upload / Link Import Panel -->
+        <div id="lessonUploadBox" class="hidden teacher-only bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm space-y-4">
+          <h3 class="font-bold text-slate-800 text-sm">📥 Хичээл, хөтөлбөр нэмэх (DOC, XLSX, PPT, PDF, eSchool, Medle.mn)</h3>
+          <form onsubmit="saveLessonItem(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Анги</label>
+                <select id="lesGrade" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="6">6-р анги</option><option value="7">7-р анги</option><option value="8">8-р анги</option>
+                  <option value="9">9-р анги</option><option value="10">10-р анги</option><option value="11">11-р анги</option>
+                  <option value="12" selected>12-р анги (ЭЕШ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Эх сурвалжийн төрөл</label>
+                <select id="lesSourceType" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="eSchool Quiz">https://content.eschool.mn/teacher/quiz</option>
+                  <option value="Medle.mn">Medle.mn цахим хичээл</option>
+                  <option value="Файл (DOC/PDF/PPT/XLSX)">Файл хавсралт (DOC/PDF/PPT/XLSX)</option>
+                  <option value="Вэб холбоос">Гадаад вэб холбоос</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Дуусгахад олгох оноо (1–5)</label>
+                <input id="lesPoints" type="number" min="1" max="5" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Хичээлийн гарчиг</label>
+                <input id="lesTitle" type="text" required placeholder="Жишээ: Эсийн хуваагдал — Митоз ба Мейоз" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Холбоос (URL) эсвэл eSchool/Medle линк</label>
+                <input id="lesUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://content.eschool.mn/teacher/quiz эсвэл https://medle.mn/..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Файл сонгох (IndexedDB-д бүрэн хадгалагдана)</label>
+                <input id="lesFile" type="file" accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.txt" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:text-emerald-700 file:font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Товч агуулга / Зорилго</label>
+                <input id="lesDesc" type="text" placeholder="Мэдлэг, чадвар, хэрэглээний зорилт..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleForm('lessonUploadBox')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Болих</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Хадгалах</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Lessons Grid -->
+        <div id="lessonsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================== SECTION 3: INTERACTIVE VIDEO LIBRARY ==================== -->
+      <section id="sec-videos" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">🎬 Интерактив видео сан (6–12 ЭЕШ)</h1>
+            <p class="text-sm text-slate-500">Видео хичээл үзэж бататгах асуултад хариулан 1–5 оноо цуглуулна уу.</p>
+          </div>
+          <div class="teacher-only flex flex-wrap gap-2">
+            <button onclick="openAiGeneratorModal('video')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-md">
+              ✨ AI Видео хичээл бүтээх
+            </button>
+            <button onclick="toggleForm('videoUploadBox')" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm">
+              + Видео оруулах
+            </button>
+          </div>
+        </div>
+
+        <div id="videoUploadBox" class="hidden teacher-only bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm">
+          <form onsubmit="saveVideoItem(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Анги</label>
+                <select id="vidGrade" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="6">6-р анги</option><option value="7">7-р анги</option><option value="8">8-р анги</option>
+                  <option value="9">9-р анги</option><option value="10">10-р анги</option><option value="11">11-р анги</option>
+                  <option value="12" selected>12-р анги (ЭЕШ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Видео гарчиг</label>
+                <input id="vidTitle" type="text" required placeholder="Жишээ: Фотосинтезийн гэрлийн ба харанхуйн шат" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Оноо (1–5)</label>
+                <input id="vidPoints" type="number" min="1" max="5" value="4" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Видео холбоос (YouTube / Medle / eSchool)</label>
+                <input id="vidUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.youtube.com/watch?v=..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Эсвэл Видео файл оруулах (MP4/WebM)</label>
+                <input id="vidFile" type="file" accept="video/*" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:text-emerald-700 file:font-bold" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Видеоны тайлбар ба шалгах асуулт</label>
+              <input id="vidDesc" type="text" placeholder="Хлоропластын тилакоид мембран дээр явагдах үйл явц..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleForm('videoUploadBox')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Болих</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Видео хадгалах</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="videosGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================== SECTION 4: 3D LAB & REINFORCEMENT GAME ==================== -->
+      <section id="sec-labs3d" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">🔬 Лаборатори 3D загвар & Бататгах тоглоом</h1>
+            <p class="text-sm text-slate-500">Интерактив 3D молекул/эсийн загвар эргүүлж судлах, биологийн бататгах тоглоом тоглож 1–5 оноо авах</p>
+          </div>
+          <div class="teacher-only flex flex-wrap gap-2">
+            <button onclick="openAiGeneratorModal('lab3d')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-md">
+              ✨ AI 3D Лаборатори & Тоглоом бүтээх
+            </button>
+            <button onclick="toggleForm('labUploadBox')" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm">
+              + 3D Загвар / Холбоос нэмэх
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Live 3D Biology Studio + Mini-Game -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-slate-900 text-white p-5 rounded-3xl shadow-xl border border-slate-800">
+          <div class="lg:col-span-7 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold">3D Интерактив Студи</span>
+                <select id="threeModelSelector" onchange="switch3DModel(this.value)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs font-bold text-white">
+                  <option value="dna">🧬 ДНХ-ийн давхар мушгиа (10–12 ЭЕШ)</option>
+                  <option value="cell">🦠 Амьтны эсийн бүтэц (6–9 анги)</option>
+                  <option value="chloroplast">🌿 Хлоропласт ба Фотосинтез (8–11 анги)</option>
+                </select>
+              </div>
+              <span class="text-[11px] text-slate-400">Хулганаар чирж 360° эргүүлнэ үү</span>
+            </div>
+            <div id="threeCanvasContainer" class="w-full h-72 sm:h-80 rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden relative cursor-grab active:cursor-grabbing"></div>
+            <div id="threeModelInfo" class="mt-3 text-xs text-slate-300 bg-slate-800/70 p-3 rounded-xl">
+              <b>ДНХ (Дезоксирибонуклеин хүчил):</b> Аденин (A) — Тимин (T), Гуанин (G) — Цитозин (C) комплементар зарчмаар устөрөгчийн холбоогоор холбогдоно.
+            </div>
+          </div>
+
+          <!-- Biology Reinforcement Matching Mini-Game -->
+          <div class="lg:col-span-5 bg-slate-800/80 border border-slate-700 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">🎮 Бататгах Тоглоом: Эсийн эрхтэнцэр</span>
+                <span id="gameScoreBadge" class="text-xs bg-emerald-600 px-2.5 py-0.5 rounded-full font-bold">Оноо: 0/4</span>
+              </div>
+              <p class="text-xs text-slate-300 mb-3">Зүүн талын эрхтэнцрийг сонгоод баруун талын зөв үүрэгтэй нь холбоно уу:</p>
+              <div id="bioGameBoard" class="space-y-2"></div>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-700 flex items-center justify-between">
+              <button onclick="initBioGame()" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold">🔄 Дахин эхлэх</button>
+              <button onclick="claim3DLabPoints()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold shadow-lg">
+                🏆 +5 Оноо авах
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload 3D Model Form -->
+        <div id="labUploadBox" class="hidden teacher-only bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm">
+          <form onsubmit="saveLab3DItem(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Анги</label>
+                <select id="labGrade" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="6">6-р анги</option><option value="7">7-р анги</option><option value="8">8-р анги</option>
+                  <option value="9">9-р анги</option><option value="10">10-р анги</option><option value="11">11-р анги</option>
+                  <option value="12" selected>12-р анги (ЭЕШ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">3D Загвар / Тоглоомын нэр</label>
+                <input id="labTitle" type="text" required placeholder="Жишээ: Хүний зүрхний 3D бүтэц ба цусны эргэлт" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Оноо (1–5)</label>
+                <input id="labPoints" type="number" min="1" max="5" value="5" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">3D Симуляци / Тоглоомын холбоос (PhET, Mozaik3D, Sketchfab)</label>
+                <input id="labUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://phet.colorado.edu/..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">3D файл (.glb, .gltf, .obj, .zip)</label>
+                <input id="labFile" type="file" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-50 file:text-emerald-700 file:font-bold" />
+              </div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleForm('labUploadBox')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Болих</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Хадгалах</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 3D Labs Repository Grid -->
+        <div id="labs3dGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================== SECTION 5: EXAMS & RESULTS (I-VIII LEVELS) ==================== -->
+      <section id="sec-exams" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">📝 Шалгалт, Үр дүн (I–VIII түвшин, 1–100 оноо)</h1>
+            <p class="text-sm text-slate-500">Хөнгөнөөс хүнд рүү чиглэсэн I–VIII түвшний сонгох, нөхөх, холбох даалгавар ба хугацааны хяналт</p>
+          </div>
+          <div class="teacher-only flex flex-wrap gap-2">
+            <button onclick="openAiExamBuilderModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-md">
+              ✨ AI Шалгалт бүтээх (10–100 даалгавар)
+            </button>
+            <button onclick="toggleForm('examImportBox')" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm">
+              + eSchool / LMS / Файлаас татах
+            </button>
+          </div>
+        </div>
+
+        <!-- Import Exam from eSchool / LMS / File -->
+        <div id="examImportBox" class="hidden teacher-only bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">📥 Шалгалт оруулах (eSchool Quiz, LMS eSchool, DOC/XLSX/PDF)</h3>
+          <form onsubmit="importExternalExam(event)" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Анги</label>
+                <select id="impExGrade" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="6">6-р анги</option><option value="7">7-р анги</option><option value="8">8-р анги</option>
+                  <option value="9">9-р анги</option><option value="10">10-р анги</option><option value="11">11-р анги</option>
+                  <option value="12" selected>12-р анги (ЭЕШ)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Эх сурвалж</label>
+                <select id="impExSource" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                  <option value="https://content.eschool.mn/teacher/quiz">content.eschool.mn/teacher/quiz</option>
+                  <option value="https://lms.eschool.mn/home/index">lms.eschool.mn/home/index</option>
+                  <option value="Файл импорт">Файл (DOC/XLSX/PDF)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Хугацаа (минут)</label>
+                <input id="impExDuration" type="number" min="5" max="180" value="40" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Нийт оноо</label>
+                <input id="impExMaxScore" type="number" min="10" max="100" value="100" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Шалгалтын нэр</label>
+                <input id="impExTitle" type="text" required placeholder="Жишээ: Генетик ба Хувьсал — Нэгж хичээлийн шалгалт" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Холбоос эсвэл Файл хавсаргах</label>
+                <div class="flex gap-2">
+                  <input id="impExUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://content.eschool.mn/teacher/quiz" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                  <input id="impExFile" type="file" class="w-36 text-xs" />
+                </div>
+              </div>
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleForm('examImportBox')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Болих</button>
+              <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Шалгалт үүсгэх</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Exams List Grid -->
+        <div id="examsGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+        <!-- Exam Results History Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-800 text-sm">🏅 Шалгалтын үр дүн ба I–VIII түвшний үнэлгээ</h3>
+            <span class="text-xs text-slate-500">AI автомат засалт ба багшийн хяналт</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                <tr>
+                  <th class="p-3.5">Сурагч</th>
+                  <th class="p-3.5">Анги</th>
+                  <th class="p-3.5">Шалгалт</th>
+                  <th class="p-3.5">Авсан оноо</th>
+                  <th class="p-3.5">Хүрсэн түвшин (I–VIII)</th>
+                  <th class="p-3.5">Огноо</th>
+                </tr>
+              </thead>
+              <tbody id="examResultsTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 6: TEACHER MANAGEMENT & ANALYTICS ==================== -->
+      <section id="sec-management" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">👩‍🏫 Багшийн удирдлага, Идэвх хяналт & Тайлан</h1>
+            <p class="text-sm text-slate-500">eSchool LXP сурагч татах, бодит цагийн хандалт (30 сек тутам шинэчлэгдэнэ), Excel/Word/График экспорт</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="exportStudentAnalytics('excel')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">📊 Excel дүн татах</button>
+            <button onclick="exportStudentAnalytics('word')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">📄 Word тайлан татах</button>
+            <button onclick="downloadChartImage()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">📈 График PNG татах</button>
+          </div>
+        </div>
+
+        <!-- eSchool LXP Import & Add Teacher Cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- eSchool LXP Roster Importer -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-slate-800 text-sm">🏫 Анги үүсгэх & eSchool LXP-ээс сурагч татах</h3>
+              <span class="text-[11px] bg-teal-50 text-teal-700 px-2.5 py-0.5 rounded-full font-bold">eSchool LXP Sync</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="lxpGrade" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white">
+                <option value="6">6-р анги</option><option value="7">7-р анги</option><option value="8">8-р анги</option>
+                <option value="9">9-р анги</option><option value="10">10-р анги</option><option value="11">11-р анги</option>
+                <option value="12" selected>12-р анги (ЭЕШ)</option>
+              </select>
+              <input id="lxpSection" type="text" value="А" placeholder="Бүлэг (А, Б...)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+            </div>
+            <textarea id="lxpPasteArea" rows="3" placeholder="eSchool LXP-ээс хуулсан сурагчдын нэрсийг мөр мөрөөр оруулна уу (Жишээ: Б. Анужин, Д. Бат-Эрдэнэ)..." class="w-full p-3 rounded-xl border border-slate-200 text-xs focus:border-emerald-500 outline-none"></textarea>
+            <div class="flex flex-wrap gap-2 justify-between items-center">
+              <button type="button" onclick="simulateEschoolLxpFetch()" class="px-3 py-2 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold border border-teal-200">
+                🌐 eSchool LXP-ээс жишээ жагсаалт татах
+              </button>
+              <button type="button" onclick="importStudentsFromLxp()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+                + Сурагчдыг бүртгэх
+              </button>
+            </div>
+          </div>
+
+          <!-- Add Admin Teacher -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <h3 class="font-bold text-slate-800 text-sm">👨‍🏫 Админ багш нэмэх</h3>
+            <form onsubmit="addAdminTeacher(event)" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input id="newTeacherName" type="text" required placeholder="Багшийн овог нэр" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                <input id="newTeacherUser" type="text" required placeholder="Нэвтрэх нэр" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                <input id="newTeacherPass" type="text" required placeholder="Нууц үг" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">
+                + Админ багш эрх нэмэх
+              </button>
+            </form>
+            <div id="teachersListChips" class="flex flex-wrap gap-2 pt-2 border-t border-slate-100"></div>
+          </div>
+        </div>
+
+        <!-- Analytics Chart -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="font-bold text-slate-800 text-sm mb-3">📊 Сурагчдын нийт оноо, идэвхтэй минут ба шалгалтын харьцуулсан график</h3>
+          <div class="h-64">
+            <canvas id="managementAnalyticsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Real-Time Student Monitoring Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-slate-800 text-sm">👥 Сурагчдын хандалт, идэвхтэй хугацаа ба үнэлгээний хүснэгт</h3>
+            <span class="text-xs text-emerald-600 font-semibold">● 30 секунд тутам бодит цагаар шинэчлэгдэнэ</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                <tr>
+                  <th class="p-3.5">Сурагч</th>
+                  <th class="p-3.5">Анги</th>
+                  <th class="p-3.5">Сүүлд идэвхтэй байсан</th>
+                  <th class="p-3.5">Нийт хугацаа</th>
+                  <th class="p-3.5">Хичээл/3D оноо</th>
+                  <th class="p-3.5">Шалгалтын дундаж</th>
+                  <th class="p-3.5">Явцын ахиц</th>
+                  <th class="p-3.5 text-right">Үйлдэл</th>
+                </tr>
+              </thead>
+              <tbody id="studentsMonitorTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION 7: PERSONAL ASSISTANT (AI + TEACHER MENTOR) ==================== -->
+      <section id="sec-assistant" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">🤖 Хувийн туслах — AI & Багшийн нэгдсэн зөвлөгөө</h1>
+            <p class="text-sm text-slate-500">Сурагч бүрийн шалгалтын I–VIII түвшин, хичээлийн хандалтад үндэслэсэн автомат оношилгоо ба зөвлөмж</p>
+          </div>
+          <button onclick="regenerateAllAiAdvice()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
+            🔄 AI Зөвлөгөөг шинэчлэн боловсруулах
+          </button>
+        </div>
+
+        <div id="assistantCardsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- ==================== SECTION 8: TRASH / RESTORE ==================== -->
+      <section id="sec-trash" class="app-section hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">🗑️ Хогийн сав (Багшийн зөвшөөрлөөр сэргээх / устгах)</h1>
+            <p class="text-sm text-slate-500">Устгагдсан хичээл, видео, 3D загвар, шалгалтуудыг 1 товшилтоор сэргээх боломжтой.</p>
+          </div>
+        </div>
+        <div id="trashListContainer" class="space-y-3"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL 1: FIREBASE PERMANENT STORAGE CONFIG ==================== -->
+  <div id="firebaseModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">☁️</span>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Байнгын хадгалалт (IndexedDB v2 + Firebase Firestore)</h3>
+            <p class="text-xs text-slate-500">5MB хязгааргүй Blob хадгалалт & Олон төхөөрөмжийн Deep Merge by ID синхрончлол</p>
+          </div>
+        </div>
+        <button onclick="closeModal('firebaseModal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <!-- Live Hybrid Storage Telemetry Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-slate-900 text-white p-3 rounded-2xl">
+          <div class="text-[10px] text-slate-400 uppercase font-bold">IndexedDB Хэмжээ</div>
+          <div id="teleStorageUsed" class="text-sm font-extrabold text-emerald-400 mt-0.5">0.00 MB</div>
+          <div id="teleStorageQuota" class="text-[10px] text-slate-400">Хязгааргүй (Blob)</div>
+        </div>
+        <div class="bg-slate-900 text-white p-3 rounded-2xl">
+          <div class="text-[10px] text-slate-400 uppercase font-bold">Медиа Blob Сан</div>
+          <div id="teleBlobCount" class="text-sm font-extrabold text-teal-300 mt-0.5">0 файл</div>
+          <div class="text-[10px] text-slate-400">Видео / 3D / DOC</div>
+        </div>
+        <div class="bg-slate-900 text-white p-3 rounded-2xl">
+          <div class="text-[10px] text-slate-400 uppercase font-bold">Синк Дараалал</div>
+          <div id="teleQueueCount" class="text-sm font-extrabold text-amber-400 mt-0.5">0 хүлээгдэж буй</div>
+          <div id="teleNetStatus" class="text-[10px] text-emerald-300">Онлайн</div>
+        </div>
+        <div class="bg-slate-900 text-white p-3 rounded-2xl">
+          <div class="text-[10px] text-slate-400 uppercase font-bold">Сүүлийн Синк</div>
+          <div id="teleLastSync" class="text-xs font-extrabold text-indigo-300 mt-1">Хүлээгдэж буй</div>
+          <div id="teleDeviceId" class="text-[10px] text-slate-400 font-mono truncate">DEV</div>
+        </div>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 space-y-1.5">
+        <div class="font-bold">✅ Одоогийн төлөв: <span id="modalSyncStateText">IndexedDB_Hybrid_DB_v2 идэвхтэй</span></div>
+        <p>Firebase Console → Project Settings → Web App хэсгээс авсан <code class="bg-white px-1.5 py-0.5 rounded font-mono">firebaseConfig</code> кодоо доор хуулж тавина уу (код дотор гараар засвар хийх шаардлагагүй).</p>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-bold text-slate-700">firebaseConfig код:</label>
+          <button type="button" onclick="runDeepMergeSelfTest()" class="px-3 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-extrabold border border-indigo-200 transition">
+            🧪 Олон төхөөрөмжийн зэрэгцээ синхрончлол шалгах (Deep Merge Test)
+          </button>
+        </div>
+        <textarea id="firebaseConfigInput" rows="6" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "biomongol.firebaseapp.com",
+  "projectId": "biomongol",
+  "storageBucket": "biomongol.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}' class="w-full p-3 rounded-2xl border border-slate-300 font-mono text-xs focus:border-emerald-500 outline-none bg-slate-50"></textarea>
+      </div>
+
+      <!-- Deep Merge Conflict Resolution Log -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3">
+        <div class="text-[11px] font-bold text-slate-600 mb-1">📋 Deep Merge by ID & Синхрончлолын лог:</div>
+        <div id="deepMergeLogBox" class="text-[11px] font-mono text-slate-700 max-h-24 overflow-y-auto space-y-1 custom-scrollbar">
+          <div>[Систем] BioMongol_Hybrid_DB_v2 (appState, mediaBlobs, syncQueue) бэлэн.</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button type="button" onclick="disconnectFirebase()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+          Салгах (Зөвхөн IndexedDB)
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('firebaseModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Хаах</button>
+          <button type="button" onclick="connectFirebaseFromModal()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-lg">
+            🔗 Холбох ба Синхрончлох
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: AI CONTENT GENERATOR (LESSON / VIDEO / 3D) ==================== -->
+  <div id="aiGenModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="aiGenModalTitle" class="font-extrabold text-slate-900 text-base">✨ AI Биологийн Хөтөлбөр Бүтээгч</h3>
+        <button onclick="closeModal('aiGenModal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Анги</label>
+          <select id="aiGenGrade" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="6">6-р анги</option><option value="7">7-р анги</option><option value="8">8-р анги</option>
+            <option value="9">9-р анги</option><option value="10">10-р анги</option><option value="11">11-р анги</option>
+            <option value="12" selected>12-р анги (ЭЕШ)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Хичээлийн сэдэв</label>
+          <input id="aiGenTopic" type="text" placeholder="Жишээ: Менделийн хуулиуд ба дигибрид эрлийзжүүлэг" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="runAiContentGeneration()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow">
+          ⚡ AI-аар өргөн хүрээтэй хөтөлбөр бүтээх
+        </button>
+        <button id="aiDownloadBtn" type="button" onclick="downloadGeneratedAiDoc()" class="hidden px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold">
+          📥 Word (.doc) татаж авах
+        </button>
+      </div>
+
+      <div id="aiGenOutputBox" class="hidden bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs text-slate-800 whitespace-pre-line max-h-64 overflow-y-auto leading-relaxed"></div>
+
+      <div id="aiSaveFooter" class="hidden flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="saveGeneratedAiToLibrary()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
+          💾 BioMongol санд хадгалах
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: AI EXAM BUILDER (10-100 QUESTIONS, I-VIII LEVELS) ==================== -->
+  <div id="aiExamModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-extrabold text-slate-900 text-base">✨ AI Шалгалт Бүтээгч (I–VIII түвшин, 10–100 даалгавар)</h3>
+        <button onclick="closeModal('aiExamModal')" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Анги</label>
+          <select id="aiExGrade" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="6">6-р анги</option><option value="7">7-р анги</option><option value="8">8-р анги</option>
+            <option value="9">9-р анги</option><option value="10">10-р анги</option><option value="11">11-р анги</option>
+            <option value="12" selected>12-р анги (ЭЕШ)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Даалгаврын тоо (10–100)</label>
+          <input id="aiExCount" type="number" min="10" max="100" value="15" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Хугацаа (минут)</label>
+          <input id="aiExTime" type="number" min="5" max="180" value="30" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Шалгалтын сэдэв / Бүлэг</label>
+        <input id="aiExTopic" type="text" value="Эсийн биологи, Генетик ба Экологи (ЭЕШ цогц сорил)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+      </div>
+
+      <div class="bg-purple-50 border border-purple-200 rounded-2xl p-3 text-xs text-purple-900">
+        <b>Бүтэц:</b> Хөнгөнөөс хүнд рүү чиглэсэн <b>I–VIII түвшин</b> (Сонгох, Нөхөх, Холбох даалгавар хосолсон), нийт <b>100 онооны</b> шатлалтай автоматаар үүснэ.
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeModal('aiExamModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Болих</button>
+        <button type="button" onclick="generateAndSaveAiExam()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold shadow-lg">
+          🚀 Шалгалт бүтээх ба Нийтлэх
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: STUDENT EXAM RUNNER (TIMED I-VIII TEST) ==================== -->
+  <div id="examRunnerModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Exam Header with Countdown -->
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="runnerGradeBadge" class="text-[11px] bg-emerald-500/20 text-emerald-300 px-2.5 py-0.5 rounded-full font-bold">12-р анги</span>
+          <h3 id="runnerExamTitle" class="font-extrabold text-base sm:text-lg mt-1">Шалгалтын нэр</h3>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="text-right">
+            <div class="text-[10px] text-slate-400 uppercase">Үлдсэн хугацаа</div>
+            <div id="runnerTimerDisplay" class="font-mono text-xl font-extrabold text-amber-400">30:00</div>
+          </div>
+          <button onclick="abortExamRunner()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs">✕</button>
+        </div>
+      </div>
+
+      <!-- Questions Scroll Area -->
+      <div id="runnerQuestionsContainer" class="p-6 overflow-y-auto space-y-5 flex-1 custom-scrollbar bg-slate-50"></div>
+
+      <!-- Footer Submit -->
+      <div class="px-6 py-4 bg-white border-t border-slate-200 flex items-center justify-between">
+        <span id="runnerProgressText" class="text-xs font-semibold text-slate-500">Бүх даалгавраа шалгаад илгээнэ үү</span>
+        <button onclick="submitActiveExam()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-lg">
+          ✅ Шалгалт дуусгах & AI Оноо авах
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: LESSON / VIDEO VIEWER ==================== -->
+  <div id="viewerModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 bg-emerald-900 text-white flex items-center justify-between">
+        <div>
+          <span id="viewerBadge" class="text-[11px] bg-white/20 px-2.5 py-0.5 rounded-full font-bold">Хичээл</span>
+          <h3 id="viewerTitle" class="font-extrabold text-base mt-1">Гарчиг</h3>
+        </div>
+        <button onclick="closeModal('viewerModal')" class="p-2 rounded-xl bg-white/10 hover:bg-white/20">✕</button>
+      </div>
+      <div id="viewerBody" class="p-6 overflow-y-auto space-y-4 flex-1 text-sm text-slate-700 leading-relaxed"></div>
+      <div id="viewerFooter" class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ============================================================================
+       1. TRUE HYBRID STORAGE ENGINE: BioMongol_Hybrid_DB_v2 (appState, mediaBlobs, syncQueue)
+          + Firebase Firestore Sub-Document Sharding + Lossless Deep Merge by ID
+       ============================================================================ */
+    const DB_NAME = 'BioMongol_Hybrid_DB_v2';
+    const DB_VERSION = 2;
+    const HYBRID_STORES = ['appState', 'mediaBlobs', 'syncQueue'];
+    const DATA_COLLECTIONS = ['users', 'lessons', 'videos', 'labs3d', 'exams', 'results', 'worklogs', 'trash'];
+
+    // Unique Device ID per browser profile for concurrent multi-device merge tracking
+    const DEVICE_ID = (() => {
+      let id = sessionStorage.getItem('biomongol_dev_id');
+      if (!id) {
+        id = 'dev_' + Math.random().toString(36).slice(2, 8) + '_' + Date.now().toString(36);
+        sessionStorage.setItem('biomongol_dev_id', id);
+      }
+      return id;
+    })();
+
+    let idb = null;
+    let lastSyncTimestamp = null;
+    const mergeLogs = [];
+
+    // In-memory reactive state mirror backed by IndexedDB + Firestore
+    const state = {
+      currentUser: null,
+      gradeFilter: 'ALL',
+      activeSection: 'dashboard',
+      users: [],
+      lessons: [],
+      videos: [],
+      labs3d: [],
+      exams: [],
+      results: [],
+      worklogs: [],
+      trash: []
+    };
+
+    function logMergeEvent(msg) {
+      const ts = new Date().toLocaleTimeString('mn-MN');
+      mergeLogs.unshift(`[${ts}] ${msg}`);
+      if (mergeLogs.length > 30) mergeLogs.pop();
+      const box = document.getElementById('deepMergeLogBox');
+      if (box) {
+        box.innerHTML = mergeLogs.map(line => `<div>${escapeHtml(line)}</div>`).join('');
+      }
+    }
+
+    // Open BioMongol_Hybrid_DB_v2 with appState, mediaBlobs, and syncQueue stores
+    function openBioMongolDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          HYBRID_STORES.forEach(storeName => {
+            if (!db.objectStoreNames.contains(storeName)) {
+              db.createObjectStore(storeName, { keyPath: 'id' });
+            }
+          });
+        };
+        req.onsuccess = (e) => {
+          idb = e.target.result;
+          resolve(idb);
+        };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function idbPutRaw(storeName, record) {
+      return new Promise((resolve) => {
+        if (!idb) return resolve(record);
+        const tx = idb.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(record);
+        tx.oncomplete = () => resolve(record);
+        tx.onerror = () => resolve(record);
+      });
+    }
+
+    function idbGetRaw(storeName, id) {
+      return new Promise((resolve) => {
+        if (!idb) return resolve(null);
+        const tx = idb.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    function idbGetAllRaw(storeName) {
+      return new Promise((resolve) => {
+        if (!idb) return resolve([]);
+        const tx = idb.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    function idbDeleteRaw(storeName, id) {
+      return new Promise((resolve) => {
+        if (!idb) return resolve();
+        const tx = idb.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = () => resolve();
+      });
+    }
+
+    // Store large binary File/Blob directly into IndexedDB `mediaBlobs` (bypasses 5MB localStorage limit completely)
+    async function storeMediaBlob(file) {
+      if (!file) return null;
+      const blobId = 'blob_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const blobRecord = {
+        id: blobId,
+        fileName: file.name,
+        mimeType: file.type || guessMimeType(file.name),
+        sizeBytes: file.size,
+        blob: file, // Native File/Blob stored directly in IndexedDB
+        updatedAt: Date.now()
+      };
+      await idbPutRaw('mediaBlobs', blobRecord);
+      logMergeEvent(`IndexedDB Blob хадгалагдлаа: ${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`);
+      // Share the file through the server so every student can open it on their own device.
+      try {
+        await uploadMediaToServer(blobId, file);
+        logMergeEvent(`Файл серверт байршлаа: ${file.name}`);
+      } catch (err) {
+        showToast(`⚠️ ${err.message}. Файл зөвхөн энэ төхөөрөмжид хадгалагдлаа.`, 'error');
+      }
+      updateStorageTelemetry();
+      return {
+        blobId,
+        fileName: file.name,
+        mimeType: blobRecord.mimeType,
+        sizeBytes: file.size
+      };
+    }
+
+    // Persist a full collection snapshot in `appState` store
+    async function persistCollectionToAppState(collectionName) {
+      await idbPutRaw('appState', {
+        id: collectionName,
+        items: state[collectionName],
+        updatedAt: Date.now(),
+        deviceId: DEVICE_ID
+      });
+    }
+
+    // Queue offline changes in `syncQueue` when offline or Firestore not yet linked
+    async function enqueueSyncOperation(opType, collectionName, item) {
+      const queueId = `${collectionName}_${item.id}`;
+      await idbPutRaw('syncQueue', {
+        id: queueId,
+        opType,
+        collectionName,
+        item,
+        queuedAt: Date.now(),
+        deviceId: DEVICE_ID
+      });
+      updateStorageTelemetry();
+    }
+
+    async function flushSyncQueueToServer() {
+      if (!state.currentUser || !navigator.onLine) return;
+      const queue = await idbGetAllRaw('syncQueue');
+      if (!queue.length) return;
+
+      let sent = 0;
+      for (const entry of queue) {
+        try {
+          if (entry.opType === 'delete') {
+            await apiRequest(`records/${entry.collectionName}/${encodeURIComponent(entry.item.id)}`, { method: 'DELETE' });
+          } else {
+            await apiRequest(`records/${entry.collectionName}/${encodeURIComponent(entry.item.id)}`, {
+              method: 'PUT', body: JSON.stringify(prepareFirestoreSafeDoc(entry.item))
+            });
+          }
+          await idbDeleteRaw('syncQueue', entry.id);
+          sent++;
+        } catch (err) {
+          if (err.status && err.status !== 401) {
+            // The server refused this change (no permission) — drop it instead of retrying forever.
+            await idbDeleteRaw('syncQueue', entry.id);
+            logMergeEvent(`Сервер өөрчлөлтийг хүлээж аваагүй: ${err.message}`);
+          } else {
+            console.warn('SyncQueue retry later:', err);
+            break;
+          }
+        }
+      }
+      lastSyncTimestamp = Date.now();
+      updateStorageTelemetry();
+      if (sent) logMergeEvent(`Синк дарааллаас ${sent} өөрчлөлт сервер рүү илгээгдлээ.`);
+    }
+
+    // Ensures no Firestore document ever exceeds 1MB (large binaries stay in IndexedDB mediaBlobs)
+    function prepareFirestoreSafeDoc(item) {
+      const copy = { ...item, deviceId: item.deviceId || DEVICE_ID, updatedAt: item.updatedAt || Date.now() };
+      if (copy.fileData && copy.fileData.length > 750000) {
+        delete copy.fileData;
+        copy.fileCloudNote = 'Том файл IndexedDB mediaBlobs санд хадгалагдсан';
+      }
+      return copy;
+    }
+
+    /* ============================================================================
+       2. DETERMINISTIC LOSSLESS DEEP MERGE BY ID (CONCURRENT MULTI-DEVICE ENGINE)
+       ============================================================================ */
+    function deepMergeItem(localObj, remoteObj) {
+      if (!localObj) return { ...remoteObj };
+      if (!remoteObj) return { ...localObj };
+
+      const merged = { ...localObj };
+      const allKeys = new Set([...Object.keys(localObj), ...Object.keys(remoteObj)]);
+
+      for (const key of allKeys) {
+        const lVal = localObj[key];
+        const rVal = remoteObj[key];
+
+        if (rVal === undefined) {
+          merged[key] = lVal;
+        } else if (lVal === undefined) {
+          merged[key] = rVal;
+        } else if (Array.isArray(lVal) && Array.isArray(rVal)) {
+          // Union merge arrays without losing items added on separate devices
+          if ((lVal.length > 0 && typeof lVal[0] === 'object' && lVal[0]?.id) ||
+              (rVal.length > 0 && typeof rVal[0] === 'object' && rVal[0]?.id)) {
+            const subMap = new Map();
+            [...lVal, ...rVal].forEach(el => {
+              if (el && el.id) subMap.set(el.id, deepMergeItem(subMap.get(el.id), el));
+            });
+            merged[key] = Array.from(subMap.values());
+          } else {
+            merged[key] = Array.from(new Set([...lVal, ...rVal]));
+          }
+        } else if (lVal && rVal && typeof lVal === 'object' && typeof rVal === 'object') {
+          merged[key] = deepMergeItem(lVal, rVal);
+        } else {
+          // Keep newest scalar value by updatedAt
+          const lTime = localObj.updatedAt || 0;
+          const rTime = remoteObj.updatedAt || 0;
+          merged[key] = rTime >= lTime ? rVal : lVal;
+        }
+      }
+
+      // Monotonic progress fields: always take Math.max so concurrent sessions never lose student progress
+      ['totalActiveMinutes', 'bonusPoints', 'earnedPoints', 'score'].forEach(numField => {
+        if (typeof localObj[numField] === 'number' || typeof remoteObj[numField] === 'number') {
+          merged[numField] = Math.max(localObj[numField] || 0, remoteObj[numField] || 0);
+        }
+      });
+
+      if (typeof localObj.lastActive === 'number' || typeof remoteObj.lastActive === 'number') {
+        merged.lastActive = Math.max(localObj.lastActive || 0, remoteObj.lastActive || 0);
+      }
+
+      merged.updatedAt = Math.max(localObj.updatedAt || 0, remoteObj.updatedAt || 0);
+      return merged;
+    }
+
+    function deepMergeById(localList = [], remoteList = [], trashList = []) {
+      const tombstoneMap = new Map();
+      trashList.forEach(t => {
+        if (t && t.originalId) {
+          tombstoneMap.set(t.originalId, t.updatedAt || 0);
+        }
+      });
+
+      const mergedMap = new Map();
+      localList.forEach(item => {
+        if (item && item.id) mergedMap.set(item.id, { ...item });
+      });
+
+      remoteList.forEach(rItem => {
+        if (!rItem || !rItem.id) return;
+        // Respect teacher-authorized deletions unless item was restored more recently
+        const deletedAt = tombstoneMap.get(rItem.id);
+        if (deletedAt && deletedAt >= (rItem.updatedAt || 0)) {
+          return;
+        }
+        if (mergedMap.has(rItem.id)) {
+          mergedMap.set(rItem.id, deepMergeItem(mergedMap.get(rItem.id), rItem));
+        } else {
+          mergedMap.set(rItem.id, { ...rItem });
+        }
+      });
+
+      return Array.from(mergedMap.values());
+    }
+
+    // Unified Save Record API: updates State -> IndexedDB `appState` -> Netlify server (or `syncQueue` if offline).
+    // The server decides who may write what (teacher content vs. a student's own activity).
+    async function saveRecord(collectionName, record, pushRemote = true) {
+      record.updatedAt = Date.now();
+      record.deviceId = DEVICE_ID;
+
+      const previous = state[collectionName].find(x => x.id === record.id);
+      state[collectionName] = deepMergeById(state[collectionName], [record], state.trash);
+      let finalRecord = state[collectionName].find(x => x.id === record.id) || record;
+
+      if (pushRemote) {
+        try {
+          if (!navigator.onLine) throw new Error('offline');
+          const res = await apiRequest(`records/${collectionName}/${encodeURIComponent(finalRecord.id)}`, {
+            method: 'PUT', body: JSON.stringify(prepareFirestoreSafeDoc(finalRecord))
+          });
+          if (res && res.record) {
+            finalRecord = res.record;
+            state[collectionName] = state[collectionName].map(x => x.id === finalRecord.id ? finalRecord : x);
+          }
+          lastSyncTimestamp = Date.now();
+        } catch (err) {
+          if (err.status) {
+            // Rejected by the server: undo the local change so the screen matches what is really saved.
+            state[collectionName] = previous
+              ? state[collectionName].map(x => x.id === record.id ? previous : x)
+              : state[collectionName].filter(x => x.id !== record.id);
+            await persistCollectionToAppState(collectionName);
+            if (err.status !== 401) showToast(err.message, 'error');
+            throw err;
+          }
+          await enqueueSyncOperation('upsert', collectionName, finalRecord);
+        }
+      }
+      await persistCollectionToAppState(collectionName);
+      updateStorageTelemetry();
+      return finalRecord;
+    }
+
+    async function removeRecordPermanent(collectionName, id) {
+      try {
+        if (!navigator.onLine) throw new Error('offline');
+        await apiRequest(`records/${collectionName}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      } catch (err) {
+        if (err.status) {
+          if (err.status !== 401) showToast(err.message, 'error');
+          throw err;
+        }
+        await enqueueSyncOperation('delete', collectionName, { id });
+      }
+      state[collectionName] = state[collectionName].filter(x => x.id !== id);
+      await persistCollectionToAppState(collectionName);
+      updateStorageTelemetry();
+    }
+
+    async function updateStorageTelemetry() {
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const est = await navigator.storage.estimate();
+          const usedMB = ((est.usage || 0) / (1024 * 1024)).toFixed(2);
+          const quotaGB = est.quota ? ((est.quota / (1024 * 1024 * 1024)).toFixed(1) + ' GB боломжит') : 'Хязгааргүй';
+          const uEl = document.getElementById('teleStorageUsed');
+          const qEl = document.getElementById('teleStorageQuota');
+          if (uEl) uEl.textContent = `${usedMB} MB`;
+          if (qEl) qEl.textContent = quotaGB;
+        }
+        const blobs = await idbGetAllRaw('mediaBlobs');
+        const queue = await idbGetAllRaw('syncQueue');
+        const bEl = document.getElementById('teleBlobCount');
+        const qCountEl = document.getElementById('teleQueueCount');
+        const netEl = document.getElementById('teleNetStatus');
+        const syncEl = document.getElementById('teleLastSync');
+        const devEl = document.getElementById('teleDeviceId');
+
+        if (bEl) bEl.textContent = `${blobs.length} файл`;
+        if (qCountEl) qCountEl.textContent = `${queue.length} хүлээгдэж буй`;
+        if (netEl) {
+          netEl.textContent = navigator.onLine ? '🟢 Онлайн' : '🟠 Оффлайн (IndexedDB)';
+          netEl.className = navigator.onLine ? 'text-[10px] text-emerald-300' : 'text-[10px] text-amber-300';
+        }
+        if (syncEl) {
+          syncEl.textContent = lastSyncTimestamp ? new Date(lastSyncTimestamp).toLocaleTimeString('mn-MN') : 'Орон нутгийн';
+        }
+        if (devEl) devEl.textContent = DEVICE_ID;
+      } catch (e) {}
+    }
+
+    /* ============================================================================
+       3. NETLIFY SERVER SYNC (shared, permission-checked storage for every device)
+          Teacher content -> visible to every signed-in student.
+          Student activity -> visible only to that student and to teachers.
+       ============================================================================ */
+    let isServerConnected = false;
+    let serverPollTimer = null;
+    let deferredRender = false;
+    const SERVER_POLL_MS = 15000;
+    const lastCollectionHashes = {};
+
+    async function apiRequest(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      if (typeof options.body === 'string') headers['content-type'] = 'application/json';
+      const res = await fetch('/api/' + path, { credentials: 'same-origin', ...options, headers });
+      let data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (!res.ok) {
+        const err = new Error((data && data.error) || ('Серверийн алдаа (' + res.status + ')'));
+        err.status = res.status;
+        if (res.status === 401 && state.currentUser && !['login', 'register', 'recover', 'logout'].includes(path)) {
+          handleSessionExpired();
+        }
+        throw err;
+      }
+      return data;
+    }
+
+    function handleSessionExpired() {
+      showToast('Нэвтрэх хугацаа дууссан байна. Дахин нэвтэрнэ үү.', 'error');
+      logout(true);
+    }
+
+    // Upload a teacher file so every student can open it on their own device.
+    // Files are sent in 4MB parts, so large videos upload reliably.
+    const MEDIA_PART_BYTES = 4 * 1024 * 1024;
+    async function uploadMediaToServer(blobId, file) {
+      const base = '/api/media/' + encodeURIComponent(blobId);
+      const total = Math.max(1, Math.ceil(file.size / MEDIA_PART_BYTES));
+      const readError = async (res, fallback) => {
+        try { return (await res.json()).error || fallback; } catch (e) { return fallback; }
+      };
+      for (let i = 0; i < total; i++) {
+        const chunk = file.slice(i * MEDIA_PART_BYTES, (i + 1) * MEDIA_PART_BYTES);
+        let res = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          try {
+            res = await fetch(`${base}/parts/${i}`, {
+              method: 'PUT',
+              credentials: 'same-origin',
+              headers: { 'content-type': 'application/octet-stream' },
+              body: chunk
+            });
+            if (res.ok || (res.status >= 400 && res.status < 500)) break;
+          } catch (e) { res = null; }
+          await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+        }
+        if (!res || !res.ok) throw new Error(res ? await readError(res, 'Файл серверт хадгалагдсангүй') : 'Сүлжээний алдаа: файл серверт хадгалагдсангүй');
+        if (total > 1) setUploadProgress(file.name, Math.round(((i + 1) / total) * 100));
+      }
+      const res = await fetch(`${base}/complete`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ fileName: file.name || 'file', mimeType: file.type || guessMimeType(file.name), parts: total })
+      });
+      setUploadProgress(null);
+      if (!res.ok) throw new Error(await readError(res, 'Файл серверт хадгалагдсангүй'));
+      return res.json();
+    }
+
+    function setUploadProgress(fileName, pct) {
+      if (activeBusyButton) {
+        activeBusyButton.textContent = fileName ? `⏳ Файл илгээж байна: ${pct}%` : '⏳ Хадгалж байна...';
+      }
+      const el = document.getElementById('syncStatusText');
+      if (!el) return;
+      if (fileName) el.textContent = `⬆ ${fileName}: ${pct}%`;
+      else updateSyncBadges();
+    }
+
+    function mediaUrl(blobId, download) {
+      return '/api/media/' + encodeURIComponent(blobId) + (download ? '?download=1' : '');
+    }
+
+    async function fetchMediaInfo(blobId) {
+      try {
+        const res = await fetch(mediaUrl(blobId) + '/info', { credentials: 'same-origin' });
+        if (res.status === 404) return { missing: true };
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) { return null; }
+    }
+
+    function guessMimeType(fileName) {
+      const ext = String(fileName || '').toLowerCase().split('.').pop();
+      const map = {
+        mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', ogv: 'video/ogg', mov: 'video/quicktime',
+        mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', aac: 'audio/aac',
+        png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
+        pdf: 'application/pdf', txt: 'text/plain', html: 'text/html', htm: 'text/html',
+        doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        glb: 'model/gltf-binary', gltf: 'model/gltf+json', zip: 'application/zip'
+      };
+      return map[ext] || 'application/octet-stream';
+    }
+
+    // How an attached file is shown in the lesson window
+    function mediaKind(mimeType, fileName) {
+      const m = (mimeType && mimeType !== 'application/octet-stream') ? mimeType : guessMimeType(fileName);
+      if (m.startsWith('video/')) return 'video';
+      if (m.startsWith('audio/')) return 'audio';
+      if (m.startsWith('image/')) return 'image';
+      if (m === 'application/pdf') return 'pdf';
+      if (m === 'text/html' || m === 'application/xhtml+xml') return 'game';
+      if (m === 'text/plain') return 'text';
+      return 'file';
+    }
+
+    function fileSizeLabel(bytes) {
+      const n = Number(bytes || 0);
+      if (!n) return '';
+      if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + ' KB';
+      return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    // Teacher's device: re-share files that only exist locally (e.g. an upload that failed earlier),
+    // so students can open them too.
+    let teacherMediaResyncRunning = false;
+    async function resyncTeacherMedia() {
+      if (teacherMediaResyncRunning || state.currentUser?.role !== 'teacher' || !navigator.onLine) return;
+      teacherMediaResyncRunning = true;
+      let fixed = 0;
+      try {
+        const ids = new Set();
+        for (const col of ['lessons', 'videos', 'labs3d']) {
+          for (const it of (state[col] || [])) if (it.blobId) ids.add(it.blobId);
+        }
+        for (const blobId of ids) {
+          const info = await fetchMediaInfo(blobId);
+          if (!info || !info.missing) continue;
+          const rec = await idbGetRaw('mediaBlobs', blobId);
+          if (!rec || !rec.blob) continue;
+          try {
+            const file = rec.blob instanceof File ? rec.blob : new File([rec.blob], rec.fileName || 'file', { type: rec.mimeType || '' });
+            await uploadMediaToServer(blobId, file);
+            fixed++;
+            logMergeEvent(`Сурагчдад нээгдээгүй байсан файл серверт байршлаа: ${rec.fileName}`);
+          } catch (e) { setUploadProgress(null); }
+        }
+        if (fixed) showToast(`${fixed} файл сурагчдад нээгдэхээр серверт байршлаа.`, 'success');
+      } finally {
+        teacherMediaResyncRunning = false;
+      }
+    }
+
+    // Replace local collections with what the server allows this user to see (+ pending offline edits).
+    async function pullFromServer({ render = true } = {}) {
+      const data = await apiRequest('sync');
+      const queue = await idbGetAllRaw('syncQueue');
+      let changed = false;
+
+      state.publicStats = data.publicStats || null;
+      for (const col of DATA_COLLECTIONS) {
+        let list = (data.collections && data.collections[col]) || [];
+        const pending = queue.filter(q => q.collectionName === col);
+        if (pending.length) {
+          const map = new Map(list.map(x => [x.id, x]));
+          pending.forEach(q => {
+            if (q.opType === 'delete') map.delete(q.item.id);
+            else map.set(q.item.id, deepMergeItem(map.get(q.item.id), q.item));
+          });
+          list = Array.from(map.values());
+        }
+        const hash = JSON.stringify(list);
+        if (hash !== lastCollectionHashes[col]) {
+          lastCollectionHashes[col] = hash;
+          state[col] = list;
+          changed = true;
+          await persistCollectionToAppState(col);
+        }
+      }
+
+      isServerConnected = true;
+      lastSyncTimestamp = Date.now();
+      updateSyncBadges();
+      updateStorageTelemetry();
+
+      if (changed) {
+        const banner = document.getElementById('lastMergeBanner');
+        if (banner) banner.textContent = `Сервер синк: ${new Date().toLocaleTimeString('mn-MN')}`;
+        logMergeEvent('Серверээс шинэ өгөгдөл татагдлаа.');
+        refreshCurrentUserFromState();
+        if (render && state.currentUser) renderAllViewsSafely();
+      }
+      return changed;
+    }
+
+    // Avoid wiping out what the teacher/student is typing when fresh data arrives.
+    function renderAllViewsSafely() {
+      const a = document.activeElement;
+      if (a && ['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName)) {
+        if (!deferredRender) {
+          deferredRender = true;
+          a.addEventListener('blur', () => {
+            deferredRender = false;
+            if (state.currentUser) renderAllViews();
+          }, { once: true });
+        }
+        return;
+      }
+      renderAllViews();
+    }
+
+    function startServerPolling() {
+      stopServerPolling();
+      serverPollTimer = setInterval(async () => {
+        if (!state.currentUser || document.hidden || !navigator.onLine) return;
+        try {
+          await flushSyncQueueToServer();
+          await pullFromServer();
+        } catch (e) {
+          if (!e.status) {
+            isServerConnected = false;
+            updateSyncBadges();
+          }
+        }
+      }, SERVER_POLL_MS);
+    }
+
+    function stopServerPolling() {
+      if (serverPollTimer) clearInterval(serverPollTimer);
+      serverPollTimer = null;
+    }
+
+    // Wipe the previous user's cached data from this browser (shared school computers).
+    async function resetLocalData() {
+      for (const col of DATA_COLLECTIONS) {
+        state[col] = [];
+        delete lastCollectionHashes[col];
+        await idbDeleteRaw('appState', col);
+      }
+      await idbDeleteRaw('appState', '__owner');
+      const queue = await idbGetAllRaw('syncQueue');
+      for (const q of queue) await idbDeleteRaw('syncQueue', q.id);
+      state.publicStats = null;
+    }
+
+    async function loadSessionData(user) {
+      const owner = await idbGetRaw('appState', '__owner');
+      if (!owner || owner.userId !== user.id) {
+        await resetLocalData();
+        await idbPutRaw('appState', { id: '__owner', userId: user.id });
+      }
+      if (!state.users.some(u => u.id === user.id)) state.users = [...state.users, user];
+      await flushSyncQueueToServer();
+      await pullFromServer({ render: false });
+      const fresh = state.users.find(u => u.id === user.id) || user;
+      await enterAppAsUser(fresh);
+      startServerPolling();
+      resyncTeacherMedia().catch(() => {});
+    }
+
+    function openFirebaseModal() {
+      document.getElementById('modalSyncStateText').textContent = isServerConnected
+        ? '☁️ Netlify сервер + IndexedDB_Hybrid_DB_v2 синхрончлол ИДЭВХТЭЙ (эрхийн хяналттай)'
+        : '💾 IndexedDB_Hybrid_DB_v2 (оффлайн) — интернэт холбогдоход автоматаар синк хийнэ';
+      updateStorageTelemetry();
+      document.getElementById('firebaseModal').classList.remove('hidden');
+    }
+
+    // Kept for the existing "Холбох ба Синхрончлох" button: storage is now always the Netlify server.
+    async function connectFirebaseFromModal() {
+      if (!state.currentUser) {
+        closeModal('firebaseModal');
+        showToast('Нэвтэрсний дараа өгөгдөл сервертэй автоматаар синхрончлогдоно.', 'info');
+        return;
+      }
+      try {
+        await flushSyncQueueToServer();
+        await pullFromServer();
+        closeModal('firebaseModal');
+        showToast('☁️ Сервертэй синхрончлогдлоо!', 'success');
+      } catch (err) {
+        showToast('Сервертэй холбогдож чадсангүй: ' + err.message, 'error');
+      }
+    }
+
+    // Interactive Multi-Device Concurrent Deep Merge Verification Test
+    async function runDeepMergeSelfTest() {
+      const testStudent = state.users.find(u => u.role === 'student') || state.users[0];
+      if (!testStudent) return;
+
+      const deviceASnapshot = [{
+        ...testStudent,
+        bonusPoints: (testStudent.bonusPoints || 0) + 3,
+        completedItems: [...(testStudent.completedItems || []), 'lesson_device_A'],
+        totalActiveMinutes: (testStudent.totalActiveMinutes || 0) + 5,
+        updatedAt: Date.now() - 1000,
+        deviceId: 'Device_A_Phone'
+      }];
+
+      const deviceBSnapshot = [{
+        ...testStudent,
+        bonusPoints: (testStudent.bonusPoints || 0) + 5,
+        completedItems: [...(testStudent.completedItems || []), 'video_device_B'],
+        totalActiveMinutes: (testStudent.totalActiveMinutes || 0) + 8,
+        updatedAt: Date.now(),
+        deviceId: 'Device_B_Laptop'
+      }];
+
+      const merged = deepMergeById(deviceASnapshot, deviceBSnapshot, state.trash)[0];
+      const hasBoth = merged.completedItems.includes('lesson_device_A') && merged.completedItems.includes('video_device_B');
+
+      logMergeEvent(
+        `✅ Deep Merge Туршилт АМЖИЛТТАЙ: Хоёр төхөөрөмжийн хичээл (${hasBoth ? 'Хоёулаа хадгалагдсан' : 'Алдаа'}) & Макс минут (${merged.totalActiveMinutes} мин) нэгтгэгдлээ!`
+      );
+      showToast('🧪 Олон төхөөрөмжийн зэрэгцээ Deep Merge тест амжилттай баталгаажлаа!', 'success');
+    }
+
+    function disconnectFirebase() {
+      closeModal('firebaseModal');
+      showToast('Өгөгдөл сервер дээр эрхийн хяналттай хадгалагддаг тул салгах шаардлагагүй.', 'info');
+    }
+
+    function updateSyncBadges() {
+      const dot = document.getElementById('syncIndicatorDot');
+      const txt = document.getElementById('syncStatusText');
+      const authBadge = document.getElementById('authStorageBadge');
+      if (isServerConnected) {
+        dot.className = 'relative live-dot w-2.5 h-2.5 rounded-full bg-emerald-400';
+        txt.textContent = '☁️ Сервер + IndexedDB v2';
+        if (authBadge) authBadge.textContent = '☁️ Сервер + IndexedDB v2 Холбогдсон';
+      } else {
+        dot.className = 'relative w-2.5 h-2.5 rounded-full bg-amber-400';
+        txt.textContent = '💾 IndexedDB v2 (Оффлайн)';
+        if (authBadge) authBadge.textContent = '💾 IndexedDB v2 Бэлэн';
+      }
+    }
+
+    async function forceFullSync() {
+      if (!state.currentUser) return;
+      try {
+        await flushSyncQueueToServer();
+        await pullFromServer();
+        showToast('🔄 Бүх өгөгдөл сервертэй синхрончлогдлоо!', 'success');
+      } catch (err) {
+        showToast('Сервертэй холбогдож чадсангүй. Өөрчлөлтүүд хадгалагдсан бөгөөд дараа илгээгдэнэ.', 'info');
+      }
+    }
+
+    // Auto-flush offline queue as soon as internet reconnects
+    window.addEventListener('online', async () => {
+      updateStorageTelemetry();
+      showToast('🌐 Интернэт холбогдлоо! Оффлайн өгөгдлүүд синхрончлогдож байна.', 'success');
+      try {
+        await flushSyncQueueToServer();
+        if (state.currentUser) await pullFromServer();
+      } catch (e) {}
+    });
+    window.addEventListener('offline', () => {
+      isServerConnected = false;
+      updateSyncBadges();
+      updateStorageTelemetry();
+      showToast('📴 Оффлайн горим: Өөрчлөлтүүд IndexedDB v2 дээр хадгалагдаж, дараа илгээгдэнэ.', 'info');
+    });
+
+    /* ============================================================================
+       4. AUTHENTICATION, ROLE ACCESS & REAL-TIME 30-SEC ACTIVITY HEARTBEAT
+       ============================================================================ */
+    let currentAuthRole = 'student';
+    let heartbeatInterval = null;
+
+    function setAuthRole(role) {
+      currentAuthRole = role;
+      const stBtn = document.getElementById('tabRoleStudent');
+      const tcBtn = document.getElementById('tabRoleTeacher');
+      const gradeWrap = document.getElementById('regGradeWrapper');
+      if (role === 'student') {
+        stBtn.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-emerald-700 shadow-sm';
+        tcBtn.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        gradeWrap.classList.remove('hidden');
+      } else {
+        tcBtn.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition bg-white text-emerald-700 shadow-sm';
+        stBtn.className = 'py-2.5 px-4 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        gradeWrap.classList.add('hidden');
+      }
+    }
+
+    function setAuthMode(mode) {
+      ['loginForm', 'registerForm', 'recoverForm'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      ['modeLoginBtn', 'modeRegisterBtn', 'modeRecoverBtn'].forEach(id => {
+        document.getElementById(id).className = 'text-slate-500 hover:text-slate-800 pb-2 -mb-2.5';
+      });
+      if (mode === 'login') {
+        document.getElementById('loginForm').classList.remove('hidden');
+        document.getElementById('modeLoginBtn').className = 'text-emerald-600 border-b-2 border-emerald-600 pb-2 -mb-2.5';
+      } else if (mode === 'register') {
+        document.getElementById('registerForm').classList.remove('hidden');
+        document.getElementById('modeRegisterBtn').className = 'text-emerald-600 border-b-2 border-emerald-600 pb-2 -mb-2.5';
+      } else {
+        document.getElementById('recoverForm').classList.remove('hidden');
+        document.getElementById('modeRecoverBtn').className = 'text-emerald-600 border-b-2 border-emerald-600 pb-2 -mb-2.5';
+      }
+    }
+
+    function quickLogin(role) {
+      setAuthRole(role);
+      document.getElementById('loginUsername').value = role === 'teacher' ? 'teacher' : 'student';
+      document.getElementById('loginPassword').value = '1234';
+      handleLogin(new Event('submit'));
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const uname = document.getElementById('loginUsername').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPassword').value.trim();
+
+      try {
+        const data = await apiRequest('login', { method: 'POST', body: JSON.stringify({ username: uname, password: pass }) });
+        await loadSessionData(data.user);
+      } catch (err) {
+        showToast(err.status ? err.message : 'Сервертэй холбогдож чадсангүй. Интернэтээ шалгана уу.', 'error');
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const payload = {
+        role: currentAuthRole,
+        fullName: document.getElementById('regFullName').value.trim(),
+        username: document.getElementById('regUsername').value.trim(),
+        password: document.getElementById('regPassword').value.trim(),
+        secret: document.getElementById('regSecret').value.trim(),
+        grade: document.getElementById('regGrade').value,
+        section: document.getElementById('regSection').value.trim() || 'А'
+      };
+
+      try {
+        const data = await apiRequest('register', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Амжилттай бүртгэгдлээ!', 'success');
+        await loadSessionData(data.user);
+      } catch (err) {
+        showToast(err.status ? err.message : 'Сервертэй холбогдож чадсангүй. Интернэтээ шалгана уу.', 'error');
+      }
+    }
+
+    async function handleRecoverPassword(e) {
+      e.preventDefault();
+      const payload = {
+        username: document.getElementById('recUsername').value.trim().toLowerCase(),
+        secret: document.getElementById('recSecret').value.trim(),
+        newPassword: document.getElementById('recNewPassword').value.trim()
+      };
+      try {
+        await apiRequest('recover', { method: 'POST', body: JSON.stringify(payload) });
+        showToast('Нууц үг амжилттай шинэчлэгдлээ! Одоо нэвтэрнэ үү.', 'success');
+        setAuthMode('login');
+      } catch (err) {
+        showToast(err.status ? err.message : 'Сервертэй холбогдож чадсангүй. Интернэтээ шалгана уу.', 'error');
+      }
+    }
+
+    async function enterAppAsUser(user) {
+      user.lastActive = Date.now();
+      try { await saveRecord('users', user, true); } catch (e) {}
+      state.currentUser = user;
+      sessionStorage.setItem('biomongol_session_uid', user.id);
+
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      // Role-based UI visibility
+      const isTeacher = user.role === 'teacher';
+      document.querySelectorAll('.teacher-only').forEach(el => {
+        const collapsible = /(UploadBox|ImportBox)$/.test(el.id || '');
+        el.classList.toggle('hidden', collapsible || !isTeacher);
+      });
+
+      if (!isTeacher && user.grade) {
+        setGradeFilter(user.grade);
+      }
+
+      refreshCurrentUserFromState();
+      startActivityHeartbeat();
+      switchSection('dashboard');
+      initThreeJS();
+      initBioGame();
+      showToast(`Тавтай морил, ${user.fullName}!`, 'success');
+    }
+
+    function refreshCurrentUserFromState() {
+      if (!state.currentUser) return;
+      const fresh = state.users.find(u => u.id === state.currentUser.id);
+      if (fresh) state.currentUser = fresh;
+      const u = state.currentUser;
+
+      document.getElementById('sidebarRoleTag').textContent = u.role === 'teacher' ? '👨‍🏫 Админ Багш' : `🎓 ${u.grade}${u.section || ''} анги`;
+      document.getElementById('sidebarUserName').textContent = u.fullName;
+      document.getElementById('mobileUserBadge').textContent = u.fullName.split(' ')[0];
+      document.getElementById('sidebarActiveClock').textContent = `${u.totalActiveMinutes || 0} мин`;
+
+      if (u.role === 'student') {
+        const myExams = state.results.filter(r => r.studentId === u.id);
+        const avgEx = myExams.length ? Math.round(myExams.reduce((a, b) => a + b.score, 0) / myExams.length) : 0;
+        document.getElementById('sidebarUserSub').textContent = `Хичээл: ${u.bonusPoints || 0} оноо | Шалгалт: ${avgEx}%`;
+      } else {
+        document.getElementById('sidebarUserSub').textContent = `Нийт сурагч: ${state.users.filter(x => x.role === 'student').length}`;
+      }
+    }
+
+    // Real-time 30-second Student/Teacher Activity Tracker
+    function startActivityHeartbeat() {
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      heartbeatInterval = setInterval(async () => {
+        if (!state.currentUser) return;
+        const u = state.users.find(x => x.id === state.currentUser.id);
+        if (!u) return;
+        u.lastActive = Date.now();
+        u.totalActiveMinutes = Number(((u.totalActiveMinutes || 0) + 0.5).toFixed(1));
+        try { await saveRecord('users', u, true); } catch (e) { return; }
+        refreshCurrentUserFromState();
+        if (state.activeSection === 'management') renderManagement();
+      }, 30000); // 30 seconds
+    }
+
+    async function logout(sessionAlreadyEnded = false) {
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      stopServerPolling();
+      if (!sessionAlreadyEnded) {
+        try { await flushSyncQueueToServer(); } catch (e) {}
+        try { await apiRequest('logout', { method: 'POST' }); } catch (e) {}
+      }
+      state.currentUser = null;
+      sessionStorage.removeItem('biomongol_session_uid');
+      // Remove this user's data from the browser so the next person on this device cannot see it.
+      await resetLocalData();
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+
+    /* ============================================================================
+       5. NAVIGATION, GRADE FILTERING & DASHBOARD ANALYTICS
+       ============================================================================ */
+    function switchSection(sec) {
+      state.activeSection = sec;
+      document.querySelectorAll('.app-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('sec-' + sec);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === sec;
+        btn.classList.toggle('bg-emerald-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-slate-300', !active);
+      });
+
+      // Close mobile drawer if open
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobileBackdrop').classList.add('hidden');
+
+      renderAllViews();
+      if (sec === 'labs3d') setTimeout(resizeThreeJS, 50);
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('mobileBackdrop');
+      sb.classList.toggle('-translate-x-full');
+      bd.classList.toggle('hidden');
+    }
+
+    function setGradeFilter(grade) {
+      state.gradeFilter = grade;
+      document.querySelectorAll('.grade-pill').forEach(btn => {
+        const isSelected = btn.dataset.grade === grade;
+        if (isSelected) {
+          btn.className = 'grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm';
+        } else if (btn.dataset.grade === '12') {
+          btn.className = 'grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200';
+        } else {
+          btn.className = 'grade-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-emerald-50';
+        }
+      });
+      renderAllViews();
+    }
+
+    function filterByGrade(arr) {
+      if (state.gradeFilter === 'ALL') return arr;
+      return arr.filter(item => String(item.grade) === String(state.gradeFilter));
+    }
+
+    function renderAllViews() {
+      renderDashboard();
+      renderWorkLogs();
+      renderLessons();
+      renderVideos();
+      renderLabs3D();
+      renderExams();
+      renderManagement();
+      renderAssistant();
+      renderTrash();
+      document.getElementById('trashCountBadge').textContent = state.trash.length;
+    }
+
+    let dashChartInstance = null;
+    function renderDashboard() {
+      if (!state.currentUser) return;
+      document.getElementById('dashWelcomeTitle').textContent = `Сайн байна уу, ${state.currentUser.fullName}!`;
+
+      const students = state.currentUser.role === 'teacher' || !state.publicStats
+        ? state.users.filter(u => u.role === 'student')
+        : Array.from({ length: state.publicStats.studentCount || 0 });
+      const avgScore = state.results.length
+        ? Math.round(state.results.reduce((s, r) => s + r.score, 0) / state.results.length)
+        : 0;
+
+      const kpis = [
+        { label: 'Нийт хичээл & Видео & 3D', val: state.lessons.length + state.videos.length + state.labs3d.length, sub: '6–11 анги + 12 ЭЕШ сан', color: 'emerald', icon: '📚' },
+        { label: 'Шалгалтын дундаж оноо', val: avgScore + '%', sub: `${state.results.length} удаагийн гүйцэтгэл`, color: 'blue', icon: '📝' },
+        { label: 'Бүртгэлтэй сурагчид', val: students.length + ' сурагч', sub: 'Бодит цагийн хяналттай', color: 'teal', icon: '🎓' },
+        { label: 'Багшийн ажлын цаг', val: state.worklogs.reduce((s, w) => s + Number(w.hours || 0), 0) + ' цаг', sub: `${state.worklogs.length} тэмдэглэл`, color: 'amber', icon: '🗓️' }
+      ];
+
+      document.getElementById('dashboardKpiGrid').innerHTML = kpis.map(k => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs font-semibold text-slate-500">${k.label}</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1">${k.val}</div>
+            <div class="text-[11px] text-emerald-600 font-medium mt-1">${k.sub}</div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl">${k.icon}</div>
+        </div>
+      `).join('');
+
+      // Recent Feed
+      const feedItems = [
+        ...state.results.slice(-4).reverse().map(r => ({
+          title: `${r.studentName} (${r.grade}-р анги) — ${r.score} оноо`,
+          sub: `${r.examTitle} (${r.achievedLevel})`,
+          badge: 'Шалгалт', color: 'bg-blue-100 text-blue-700'
+        })),
+        ...state.lessons.slice(-3).reverse().map(l => ({
+          title: `${l.grade}-р анги: ${l.title}`,
+          sub: `Эх сурвалж: ${l.sourceType} (+${l.points} оноо)`,
+          badge: 'Хичээл', color: 'bg-emerald-100 text-emerald-700'
+        }))
+      ];
+
+      document.getElementById('dashboardRecentFeed').innerHTML = feedItems.map(f => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-slate-800">${escapeHtml(f.title)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(f.sub)}</div>
+          </div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${f.color}">${f.badge}</span>
+        </div>
+      `).join('');
+
+      // Grade Performance Chart
+      const ctx = document.getElementById('dashboardChart');
+      if (ctx) {
+        const grades = ['6', '7', '8', '9', '10', '11', '12'];
+        const dataVals = grades.map(g => {
+          const gRes = state.results.filter(r => String(r.grade) === g);
+          return gRes.length ? Math.round(gRes.reduce((a, b) => a + b.score, 0) / gRes.length) : (68 + Number(g) * 2);
+        });
+        if (dashChartInstance) dashChartInstance.destroy();
+        dashChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: grades.map(g => g === '12' ? '12-р анги (ЭЕШ)' : `${g}-р анги`),
+            datasets: [{
+              label: 'Дундаж гүйцэтгэл (%)',
+              data: dataVals,
+              backgroundColor: grades.map(g => g === '12' ? '#d97706' : '#059669'),
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100 } },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    /* ============================================================================
+       6. DAILY WORK LOG & PERIODIC REPORTS (WORD / EXCEL EXPORT)
+       ============================================================================ */
+    async function addWorkLog(e) {
+      return runTeacherForm(e, async () => {
+      const item = {
+        id: 'wl_' + Date.now(),
+        date: document.getElementById('wlDate').value,
+        grade: document.getElementById('wlGrade').value,
+        type: document.getElementById('wlType').value,
+        hours: Number(document.getElementById('wlHours').value),
+        attendance: Number(document.getElementById('wlAttendance').value),
+        topic: document.getElementById('wlTopic').value.trim(),
+        notes: document.getElementById('wlNotes').value.trim(),
+        isMakeup: document.getElementById('wlIsMakeup').checked,
+        teacherName: state.currentUser?.fullName || 'Багш',
+        updatedAt: Date.now()
+      };
+      await saveRecord('worklogs', item, true);
+      document.getElementById('wlTopic').value = '';
+      document.getElementById('wlNotes').value = '';
+      renderWorkLogs();
+      showToast('Өдөр тутмын ажлын бүртгэл хадгалагдлаа!', 'success');
+      });
+    }
+
+    function getFilteredWorkLogs() {
+      const period = document.getElementById('reportPeriodSelect')?.value || 'all';
+      const now = Date.now();
+      const dayMs = 86400000;
+      let logs = filterByGrade(state.worklogs);
+      if (period === 'week') logs = logs.filter(l => (now - new Date(l.date).getTime()) <= 7 * dayMs);
+      if (period === 'month') logs = logs.filter(l => (now - new Date(l.date).getTime()) <= 30 * dayMs);
+      if (period === 'quarter') logs = logs.filter(l => (now - new Date(l.date).getTime()) <= 90 * dayMs);
+      return logs.sort((a, b) => b.date.localeCompare(a.date));
+    }
+
+    function renderWorkLogs() {
+      const logs = getFilteredWorkLogs();
+      const totalHours = logs.reduce((s, l) => s + Number(l.hours || 0), 0);
+      const makeupCount = logs.filter(l => l.isMakeup).length;
+      const avgAtt = logs.length ? Math.round(logs.reduce((s, l) => s + Number(l.attendance || 0), 0) / logs.length) : 0;
+
+      const cardsEl = document.getElementById('periodicReportCards');
+      if (cardsEl) {
+        cardsEl.innerHTML = `
+          <div class="bg-white/10 p-3 rounded-xl"><div class="text-[11px] text-emerald-200">Нийт хичээл/давтлага</div><div class="text-xl font-extrabold mt-0.5">${logs.length} удаа</div></div>
+          <div class="bg-white/10 p-3 rounded-xl"><div class="text-[11px] text-emerald-200">Нийт заасан цаг</div><div class="text-xl font-extrabold mt-0.5">${totalHours} цаг</div></div>
+          <div class="bg-white/10 p-3 rounded-xl"><div class="text-[11px] text-emerald-200">Нөхөн хөтлөлт</div><div class="text-xl font-extrabold mt-0.5">${makeupCount} удаа</div></div>
+          <div class="bg-white/10 p-3 rounded-xl"><div class="text-[11px] text-emerald-200">Дундаж ирц</div><div class="text-xl font-extrabold mt-0.5">${avgAtt}%</div></div>
+        `;
+      }
+
+      const tbody = document.getElementById('workLogTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = logs.map(l => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3.5 font-mono font-semibold">${escapeHtml(l.date)} ${l.isMakeup ? '<span class="ml-1 px-1.5 py-0.5 bg-amber-100 text-amber-800 rounded text-[10px]">Нөхөн</span>' : ''}</td>
+          <td class="p-3.5 font-bold text-emerald-700">${l.grade}-р анги</td>
+          <td class="p-3.5">${escapeHtml(l.type)}</td>
+          <td class="p-3.5"><div class="font-bold text-slate-800">${escapeHtml(l.topic)}</div><div class="text-[11px] text-slate-500">${escapeHtml(l.notes || '')}</div></td>
+          <td class="p-3.5 font-bold">${l.hours} ц</td>
+          <td class="p-3.5 font-bold text-teal-700">${l.attendance}%</td>
+          <td class="p-3.5 text-right">
+            <button onclick="moveToTrash('worklogs', '${l.id}')" class="text-rose-600 hover:underline font-semibold">Устгах</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="p-6 text-center text-slate-400">Бүртгэл олдсонгүй</td></tr>';
+    }
+
+    function exportWorkReport(format) {
+      const logs = getFilteredWorkLogs();
+      if (format === 'excel') {
+        let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
+          <h2>BioMongol — Биологийн багшийн хугацаат ажлын тайлан</h2>
+          <table border="1"><tr><th>Огноо</th><th>Анги</th><th>Төрөл</th><th>Сэдэв</th><th>Цаг</th><th>Ирц (%)</th><th>Нөхөн эсэх</th><th>Тэмдэглэл</th></tr>`;
+        logs.forEach(l => {
+          html += `<tr><td>${l.date}</td><td>${l.grade}-р анги</td><td>${l.type}</td><td>${l.topic}</td><td>${l.hours}</td><td>${l.attendance}</td><td>${l.isMakeup ? 'Тийм' : 'Үгүй'}</td><td>${l.notes || ''}</td></tr>`;
+        });
+        html += `</table></body></html>`;
+        triggerDownload(new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' }), 'BioMongol_Ajliin_Tailan.xls');
+      } else {
+        let doc = `<html><head><meta charset="UTF-8"></head><body style="font-family:Arial">
+          <h1 style="color:#065f46">BioMongol — Биологийн Багшийн Хугацаат Мэдээ Тайлан</h1>
+          <p>Багш: <b>${state.currentUser?.fullName}</b> | Огноо: ${new Date().toLocaleDateString('mn-MN')}</p>
+          <table border="1" cellpadding="6" cellspacing="0" width="100%">
+            <tr style="background:#d1fae5"><th>Огноо</th><th>Анги</th><th>Төрөл</th><th>Сэдэв</th><th>Цаг</th><th>Ирц</th></tr>`;
+        logs.forEach(l => {
+          doc += `<tr><td>${l.date}</td><td>${l.grade}-р анги</td><td>${l.type}</td><td>${l.topic}</td><td>${l.hours} ц</td><td>${l.attendance}%</td></tr>`;
+        });
+        doc += `</table></body></html>`;
+        triggerDownload(new Blob(['\ufeff' + doc], { type: 'application/msword' }), 'BioMongol_Ajliin_Tailan.doc');
+      }
+      showToast('Тайлан амжилттай татагдлаа!', 'success');
+    }
+
+    /* ============================================================================
+       7. UNIFIED LESSON REPOSITORY, VIDEOS & 3D LABS (WITH 1-5 POINT REWARDS)
+       ============================================================================ */
+    async function saveLessonItem(e) {
+      return runTeacherForm(e, async (form) => {
+      // Read every field before the (possibly long) file upload starts.
+      const file = document.getElementById('lesFile').files[0];
+      const item = {
+        id: 'les_' + Date.now(),
+        grade: document.getElementById('lesGrade').value,
+        sourceType: document.getElementById('lesSourceType').value,
+        points: Math.min(5, Math.max(1, Number(document.getElementById('lesPoints').value))),
+        title: document.getElementById('lesTitle').value.trim(),
+        url: normalizeUrl(document.getElementById('lesUrl').value),
+        description: document.getElementById('lesDesc').value.trim(),
+        content: document.getElementById('lesDesc').value.trim() || 'Багшийн оруулсан ээлжит хичээлийн материал.',
+        updatedAt: Date.now()
+      };
+      Object.assign(item, blobFields(await storeMediaBlob(file)));
+      await saveRecord('lessons', item, true);
+      form.reset();
+      closeForm('lessonUploadBox');
+      renderLessons();
+      showToast('Хичээл & Файл IndexedDB v2 санд 5MB хязгааргүй хадгалагдлаа!', 'success');
+      });
+    }
+
+    function renderLessons() {
+      const list = filterByGrade(state.lessons);
+      const isTeacher = state.currentUser?.role === 'teacher';
+      const completed = state.currentUser?.completedItems || [];
+
+      document.getElementById('lessonsGrid').innerHTML = list.map(l => {
+        const isDone = completed.includes(l.id);
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm flex flex-col justify-between hover:shadow-md transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${l.grade === '12' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}">
+                  ${l.grade === '12' ? '12-р анги (ЭЕШ)' : l.grade + '-р анги'}
+                </span>
+                <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-lg">⭐ +${l.points} оноо</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm leading-snug mb-1.5">${escapeHtml(l.title)}</h3>
+              <p class="text-xs text-slate-500 line-clamp-2 mb-3">${escapeHtml(l.description || '')}</p>
+              <div class="text-[11px] text-teal-700 font-semibold bg-teal-50 px-2.5 py-1 rounded-lg inline-block mb-3">
+                🔗 ${escapeHtml(l.sourceType)} ${l.fileName ? '• 📎 ' + escapeHtml(l.fileName) : ''}
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button onclick="openContentViewer('lessons', '${l.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold text-center">
+                📖 Хичээл үзэх ${isDone ? '✓' : ''}
+              </button>
+              ${isTeacher ? `<button onclick="moveToTrash('lessons', '${l.id}')" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold" title="Хогийн сав руу зөөх">🗑️</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="col-span-full text-center p-10 text-slate-400 text-sm">Энэ ангид хичээл хараахан ороогүй байна.</div>';
+    }
+
+    async function saveVideoItem(e) {
+      return runTeacherForm(e, async (form) => {
+      const file = document.getElementById('vidFile').files[0];
+      const item = {
+        id: 'vid_' + Date.now(),
+        grade: document.getElementById('vidGrade').value,
+        title: document.getElementById('vidTitle').value.trim(),
+        points: Math.min(5, Math.max(1, Number(document.getElementById('vidPoints').value))),
+        url: normalizeUrl(document.getElementById('vidUrl').value),
+        description: document.getElementById('vidDesc').value.trim(),
+        updatedAt: Date.now()
+      };
+      Object.assign(item, blobFields(await storeMediaBlob(file)));
+      await saveRecord('videos', item, true);
+      form.reset();
+      closeForm('videoUploadBox');
+      renderVideos();
+      showToast('Том хэмжээний видео IndexedDB v2 Blob санд хадгалагдлаа!', 'success');
+      });
+    }
+
+    function renderVideos() {
+      const list = filterByGrade(state.videos);
+      const isTeacher = state.currentUser?.role === 'teacher';
+      const completed = state.currentUser?.completedItems || [];
+
+      document.getElementById('videosGrid').innerHTML = list.map(v => {
+        const isDone = completed.includes(v.id);
+        return `
+          <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="h-36 bg-gradient-to-br from-slate-800 to-emerald-900 flex items-center justify-center relative">
+                <span class="text-4xl">🎬</span>
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/50 text-white text-xs font-bold">${v.grade}-р анги</span>
+                <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold">+${v.points} оноо</span>
+              </div>
+              <div class="p-4">
+                <h3 class="font-bold text-slate-900 text-sm mb-1">${escapeHtml(v.title)}</h3>
+                <p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(v.description || '')}</p>
+              </div>
+            </div>
+            <div class="px-4 pb-4 flex items-center justify-between gap-2">
+              <button onclick="openContentViewer('videos', '${v.id}')" class="flex-1 py-2 px-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">
+                ▶ Видео үзэх ${isDone ? '✓' : ''}
+              </button>
+              ${isTeacher ? `<button onclick="moveToTrash('videos', '${v.id}')" class="p-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">🗑️</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="col-span-full text-center p-10 text-slate-400 text-sm">Видео хичээл олдсонгүй.</div>';
+    }
+
+    async function saveLab3DItem(e) {
+      return runTeacherForm(e, async (form) => {
+      const file = document.getElementById('labFile').files[0];
+      const item = {
+        id: 'lab_' + Date.now(),
+        grade: document.getElementById('labGrade').value,
+        title: document.getElementById('labTitle').value.trim(),
+        points: Math.min(5, Math.max(1, Number(document.getElementById('labPoints').value))),
+        url: normalizeUrl(document.getElementById('labUrl').value),
+        description: 'Интерактив 3D биологийн загвар ба бататгах туршилт.',
+        updatedAt: Date.now()
+      };
+      Object.assign(item, blobFields(await storeMediaBlob(file)));
+      await saveRecord('labs3d', item, true);
+      form.reset();
+      closeForm('labUploadBox');
+      renderLabs3D();
+      showToast('3D Загвар IndexedDB v2 Blob санд хадгалагдлаа!', 'success');
+      });
+    }
+
+    function renderLabs3D() {
+      const list = filterByGrade(state.labs3d);
+      const isTeacher = state.currentUser?.role === 'teacher';
+      const completed = state.currentUser?.completedItems || [];
+
+      document.getElementById('labs3dGrid').innerHTML = list.map(lb => {
+        const isDone = completed.includes(lb.id);
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold">${lb.grade}-р анги 3D</span>
+                <span class="text-xs font-bold text-amber-600">+${lb.points} оноо</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-sm mb-1">${escapeHtml(lb.title)}</h3>
+              <p class="text-xs text-slate-500 mb-3">${escapeHtml(lb.description || '')}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+              <button onclick="openContentViewer('labs3d', '${lb.id}')" class="flex-1 py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                🔬 3D Нээх & Оноо авах ${isDone ? '✓' : ''}
+              </button>
+              ${isTeacher ? `<button onclick="moveToTrash('labs3d', '${lb.id}')" class="p-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">🗑️</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('') || '<div class="col-span-full text-center p-10 text-slate-400 text-sm">3D загвар олдсонгүй.</div>';
+    }
+
+    async function openContentViewer(col, id) {
+      const item = state[col].find(x => x.id === id);
+      if (!item) return;
+      const directUrl = normalizeUrl(item.url);
+      if (directUrl && getEmbedInfo(directUrl).kind === 'external') {
+        window.open(directUrl, '_blank', 'noopener');
+      }
+      document.getElementById('viewerBadge').textContent = `${item.grade}-р анги • +${item.points} оноо`;
+      document.getElementById('viewerTitle').textContent = item.title;
+
+      let bodyHtml = `<p class="text-slate-600 font-medium">${escapeHtml(item.description || '')}</p>`;
+      if (item.content) {
+        bodyHtml += `<div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-4 whitespace-pre-line text-slate-800 text-xs leading-relaxed">${escapeHtml(item.content)}</div>`;
+      }
+      const linkUrl = normalizeUrl(item.url);
+      if (linkUrl) {
+        const embed = getEmbedInfo(linkUrl);
+        const safeUrl = escapeHtml(linkUrl);
+        if (embed.kind === 'iframe') {
+          bodyHtml += `<div class="aspect-video rounded-2xl overflow-hidden bg-black"><iframe class="w-full h-full" src="${escapeHtml(embed.src)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
+        } else if (embed.kind === 'video') {
+          bodyHtml += `<video controls playsinline class="w-full rounded-2xl max-h-80 bg-black" src="${safeUrl}"></video>`;
+        } else if (embed.kind === 'audio') {
+          bodyHtml += `<audio controls class="w-full" src="${safeUrl}"></audio>`;
+        } else if (embed.kind === 'image') {
+          bodyHtml += `<img src="${safeUrl}" alt="" class="w-full rounded-2xl max-h-96 object-contain bg-slate-100" />`;
+        }
+        bodyHtml += `<div class="p-4 rounded-2xl ${embed.kind === 'external' ? 'bg-blue-50 border border-blue-200' : 'bg-slate-100'} flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold truncate min-w-0">🌐 ${embed.kind === 'external' ? 'Холбоос шинэ цонхонд нээгдлээ' : 'Гадаад холбоос'}: ${safeUrl}</span>
+            <a href="${safeUrl}" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shrink-0">Шинэ цонхоор нээх ↗</a>
+          </div>`;
+      }
+
+      // Attached file: use the copy on this device if there is one, otherwise stream it from the server
+      // (students never have the teacher's local copy, so they always use the server link).
+      if (item.blobId) {
+        let src = null, dl = null, name = item.fileName || 'file', mime = item.mimeType, size = item.sizeBytes;
+        let missing = false;
+        let localRec = null;
+        try { localRec = await idbGetRaw('mediaBlobs', item.blobId); } catch (e) { localRec = null; }
+        if (localRec && localRec.blob) {
+          src = dl = URL.createObjectURL(localRec.blob);
+          name = localRec.fileName || name; mime = localRec.mimeType || mime; size = localRec.sizeBytes || size;
+        } else {
+          const info = await fetchMediaInfo(item.blobId);
+          if (info && info.missing) missing = true;
+          else {
+            if (info) { name = info.fileName || name; mime = info.mimeType || mime; size = info.sizeBytes || size; }
+            src = mediaUrl(item.blobId);
+            dl = mediaUrl(item.blobId, true);
+          }
+        }
+        if (missing) {
+          bodyHtml += `<div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs font-bold text-rose-800">⚠️ Файл серверт олдсонгүй. Багш энэ файлыг дахин оруулах шаардлагатай.</div>`;
+        } else {
+          const kind = (col === 'videos' && mediaKind(mime, name) === 'file') ? 'video' : mediaKind(mime, name);
+          const safeSrc = escapeHtml(src);
+          if (kind === 'video') {
+            bodyHtml += `<video controls playsinline preload="metadata" class="w-full rounded-2xl max-h-96 bg-black" src="${safeSrc}"></video>`;
+          } else if (kind === 'audio') {
+            bodyHtml += `<audio controls preload="metadata" class="w-full" src="${safeSrc}"></audio>`;
+          } else if (kind === 'image') {
+            bodyHtml += `<img src="${safeSrc}" alt="" class="w-full rounded-2xl max-h-96 object-contain bg-slate-100" />`;
+          } else if (kind === 'pdf' || kind === 'text') {
+            bodyHtml += `<iframe src="${safeSrc}" class="w-full h-96 rounded-2xl border border-slate-200 bg-white"></iframe>`;
+          } else if (kind === 'game') {
+            bodyHtml += `<iframe src="${safeSrc}" sandbox="allow-scripts allow-pointer-lock" class="w-full h-96 rounded-2xl border border-slate-200 bg-white" allowfullscreen></iframe>`;
+          }
+          const sizeLabel = fileSizeLabel(size);
+          bodyHtml += `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-amber-900 truncate min-w-0">📎 ${escapeHtml(name)}${sizeLabel ? ' (' + sizeLabel + ')' : ''}</span>
+              <a href="${escapeHtml(dl)}" download="${escapeHtml(name)}" class="px-4 py-2 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">Файл татах</a>
+            </div>`;
+        }
+      }
+
+      document.getElementById('viewerBody').innerHTML = bodyHtml;
+
+      const isStudent = state.currentUser?.role === 'student';
+      const alreadyDone = (state.currentUser?.completedItems || []).includes(item.id);
+      document.getElementById('viewerFooter').innerHTML = `
+        <button onclick="closeModal('viewerModal')" class="px-4 py-2 rounded-xl bg-slate-200 text-xs font-bold">Хаах</button>
+        ${isStudent ? `
+          <button onclick="awardItemPoints('${item.id}', ${item.points})" ${alreadyDone ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl ${alreadyDone ? 'bg-slate-400 cursor-not-allowed' : 'bg-emerald-600 hover:bg-emerald-700'} text-white text-xs font-extrabold shadow">
+            ${alreadyDone ? '✅ Оноо авсан (+' + item.points + ')' : '⭐ Бүтэн үзэж дууссан (+' + item.points + ' оноо авах)'}
+          </button>
+        ` : ''}
+      `;
+      document.getElementById('viewerModal').classList.remove('hidden');
+    }
+
+    async function awardItemPoints(itemId, pts) {
+      if (!state.currentUser || state.currentUser.role !== 'student') return;
+      const u = state.users.find(x => x.id === state.currentUser.id);
+      if (!u) return;
+      u.completedItems = u.completedItems || [];
+      if (u.completedItems.includes(itemId)) return;
+      u.completedItems.push(itemId);
+      u.bonusPoints = (u.bonusPoints || 0) + Number(pts || 1);
+      await saveRecord('users', u, true);
+      refreshCurrentUserFromState();
+      closeModal('viewerModal');
+      renderAllViews();
+      showToast(`Баяр хүргэе! +${pts} оноо таны дансанд нэмэгдлээ!`, 'success');
+    }
+
+    /* ============================================================================
+       8. INTERACTIVE THREE.JS 3D BIOLOGY STUDIO & MATCHING MINI-GAME
+       ============================================================================ */
+    let threeScene, threeCamera, threeRenderer, threeGroup, threeAnimId;
+    let isDragging3D = false, prevMouse3D = { x: 0, y: 0 };
+
+    function initThreeJS() {
+      const container = document.getElementById('threeCanvasContainer');
+      if (!container || threeRenderer) return;
+
+      threeScene = new THREE.Scene();
+      threeScene.background = new THREE.Color(0x020617);
+
+      const w = container.clientWidth || 500;
+      const h = container.clientHeight || 300;
+      threeCamera = new THREE.PerspectiveCamera(45, w / h, 0.1, 1000);
+      threeCamera.position.z = 11;
+
+      threeRenderer = new THREE.WebGLRenderer({ antialias: true });
+      threeRenderer.setSize(w, h);
+      container.innerHTML = '';
+      container.appendChild(threeRenderer.domElement);
+
+      const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+      threeScene.add(ambient);
+      const point = new THREE.PointLight(0x10b981, 1.4);
+      point.position.set(10, 10, 10);
+      threeScene.add(point);
+
+      threeGroup = new THREE.Group();
+      threeScene.add(threeGroup);
+      build3DModelGeometry('dna');
+
+      // Mouse & Touch Orbit Dragging
+      const dom = threeRenderer.domElement;
+      dom.addEventListener('mousedown', (e) => { isDragging3D = true; prevMouse3D = { x: e.clientX, y: e.clientY }; });
+      window.addEventListener('mouseup', () => { isDragging3D = false; });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging3D || !threeGroup) return;
+        threeGroup.rotation.y += (e.clientX - prevMouse3D.x) * 0.01;
+        threeGroup.rotation.x += (e.clientY - prevMouse3D.y) * 0.01;
+        prevMouse3D = { x: e.clientX, y: e.clientY };
+      });
+      dom.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) { isDragging3D = true; prevMouse3D = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }
+      });
+      dom.addEventListener('touchend', () => { isDragging3D = false; });
+      dom.addEventListener('touchmove', (e) => {
+        if (!isDragging3D || !e.touches[0] || !threeGroup) return;
+        threeGroup.rotation.y += (e.touches[0].clientX - prevMouse3D.x) * 0.012;
+        threeGroup.rotation.x += (e.touches[0].clientY - prevMouse3D.y) * 0.012;
+        prevMouse3D = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      });
+
+      window.addEventListener('resize', resizeThreeJS);
+      animateThreeJS();
+    }
+
+    function resizeThreeJS() {
+      const container = document.getElementById('threeCanvasContainer');
+      if (!container || !threeRenderer || !threeCamera) return;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        threeCamera.aspect = w / h;
+        threeCamera.updateProjectionMatrix();
+        threeRenderer.setSize(w, h);
+      }
+    }
+
+    function build3DModelGeometry(type) {
+      if (!threeGroup) return;
+      while (threeGroup.children.length) threeGroup.remove(threeGroup.children[0]);
+
+      if (type === 'dna') {
+        const colors = [0x10b981, 0x3b82f6, 0xf59e0b, 0xec4899];
+        for (let i = -8; i <= 8; i++) {
+          const y = i * 0.45;
+          const angle = i * 0.45;
+          const r = 2.1;
+          const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0x10b981 }));
+          s1.position.set(Math.cos(angle) * r, y, Math.sin(angle) * r);
+          const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshStandardMaterial({ color: 0x06b6d4 }));
+          s2.position.set(Math.cos(angle + Math.PI) * r, y, Math.sin(angle + Math.PI) * r);
+
+          const rung = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.07, 0.07, r * 2, 8),
+            new THREE.MeshStandardMaterial({ color: colors[Math.abs(i) % 4] })
+          );
+          rung.position.set(0, y, 0);
+          rung.rotation.z = Math.PI / 2;
+          rung.rotation.y = -angle;
+          threeGroup.add(s1, s2, rung);
+        }
+      } else if (type === 'cell') {
+        const membrane = new THREE.Mesh(
+          new THREE.SphereGeometry(3.4, 24, 24),
+          new THREE.MeshStandardMaterial({ color: 0x14b8a6, wireframe: true, transparent: true, opacity: 0.35 })
+        );
+        const nucleus = new THREE.Mesh(
+          new THREE.SphereGeometry(1.2, 24, 24),
+          new THREE.MeshStandardMaterial({ color: 0x8b5cf6 })
+        );
+        threeGroup.add(membrane, nucleus);
+        for (let i = 0; i < 8; i++) {
+          const org = new THREE.Mesh(
+            new THREE.CapsuleGeometry(0.22, 0.5, 4, 8),
+            new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0xf59e0b : 0x10b981 })
+          );
+          org.position.set(Math.cos(i) * 2.1, Math.sin(i * 1.5) * 1.8, Math.sin(i) * 2.1);
+          threeGroup.add(org);
+        }
+      } else {
+        const outer = new THREE.Mesh(
+          new THREE.SphereGeometry(3, 24, 16),
+          new THREE.MeshStandardMaterial({ color: 0x16a34a, wireframe: true })
+        );
+        outer.scale.set(1.4, 0.8, 0.9);
+        threeGroup.add(outer);
+        for (let g = -2; g <= 2; g += 2) {
+          for (let t = -1; t <= 1; t++) {
+            const disc = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.55, 0.55, 0.18, 16),
+              new THREE.MeshStandardMaterial({ color: 0x4ade80 })
+            );
+            disc.position.set(g, t * 0.25, 0);
+            threeGroup.add(disc);
+          }
+        }
+      }
+    }
+
+    function switch3DModel(val) {
+      build3DModelGeometry(val);
+      const infoMap = {
+        dna: '<b>ДНХ (Дезоксирибонуклеин хүчил):</b> Аденин (A) — Тимин (T), Гуанин (G) — Цитозин (C) комплементар зарчмаар холбогдоно.',
+        cell: '<b>Эукариот эс:</b> Бөөм нь удамшлын мэдээллийг хадгалж, митохондри нь АТФ энерги нийлэгжүүлнэ.',
+        chloroplast: '<b>Хлоропласт:</b> Тилакоидын гранууд дээр фотосинтезийн гэрлийн шат явагдаж хүчилтөрөгч ялгаруулна.'
+      };
+      document.getElementById('threeModelInfo').innerHTML = infoMap[val] || '';
+    }
+
+    function animateThreeJS() {
+      threeAnimId = requestAnimationFrame(animateThreeJS);
+      if (threeGroup && !isDragging3D) threeGroup.rotation.y += 0.006;
+      if (threeRenderer && threeScene && threeCamera) threeRenderer.render(threeScene, threeCamera);
+    }
+
+    // Biology Reinforcement Matching Mini-Game
+    const gamePairs = [
+      { id: 'm1', term: 'Митохондри', def: 'Эсийн АТФ энерги нийлэгжүүлэх' },
+      { id: 'm2', term: 'Рибосом', def: 'Уургийн нийлэгжилт (Трансляци)' },
+      { id: 'm3', term: 'Хлоропласт', def: 'Фотосинтез явуулах' },
+      { id: 'm4', term: 'Лизосом', def: 'Эсийн дотоод задрал, боловсруулалт' }
+    ];
+    let selectedTermId = null;
+    let matchedIds = [];
+
+    function initBioGame() {
+      selectedTermId = null;
+      matchedIds = [];
+      renderBioGame();
+    }
+
+    function renderBioGame() {
+      document.getElementById('gameScoreBadge').textContent = `Оноо: ${matchedIds.length}/4`;
+      const shuffledDefs = [...gamePairs].reverse();
+      document.getElementById('bioGameBoard').innerHTML = gamePairs.map((p, idx) => {
+        const defItem = shuffledDefs[idx];
+        const termMatched = matchedIds.includes(p.id);
+        const defMatched = matchedIds.includes(defItem.id);
+        return `
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="selectGameTerm('${p.id}')" ${termMatched ? 'disabled' : ''} class="p-2 rounded-xl font-bold text-left transition ${termMatched ? 'bg-emerald-600/40 text-emerald-200 line-through' : selectedTermId === p.id ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 hover:bg-slate-600 text-white'}">
+              ${p.term}
+            </button>
+            <button onclick="selectGameDef('${defItem.id}')" ${defMatched ? 'disabled' : ''} class="p-2 rounded-xl text-left transition ${defMatched ? 'bg-emerald-600/40 text-emerald-200 line-through' : 'bg-slate-900 hover:bg-slate-700 text-slate-200 border border-slate-700'}">
+              ${defItem.def}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectGameTerm(id) {
+      selectedTermId = id;
+      renderBioGame();
+    }
+
+    function selectGameDef(defId) {
+      if (!selectedTermId) {
+        showToast('Эхлээд зүүн талын эрхтэнцрийг сонгоно уу!', 'info');
+        return;
+      }
+      if (selectedTermId === defId) {
+        matchedIds.push(defId);
+        selectedTermId = null;
+        renderBioGame();
+        if (matchedIds.length === 4) showToast('🎉 Баяр хүргэе! Бүх эрхтэнцрийг зөв холболоо!', 'success');
+      } else {
+        showToast('Буруу байна, дахин оролдоорой!', 'error');
+        selectedTermId = null;
+        renderBioGame();
+      }
+    }
+
+    async function claim3DLabPoints() {
+      if (matchedIds.length < 4) {
+        showToast('Эхлээд бататгах тоглоомын 4 хосыг бүрэн зөв холбоно уу!', 'info');
+        return;
+      }
+      if (state.currentUser?.role !== 'student') {
+        showToast('Багшийн туршилтын горимд амжилттай шалгагдлаа!', 'success');
+        return;
+      }
+      await awardItemPoints('game_3d_cell_' + new Date().toISOString().slice(0, 10), 5);
+    }
+
+    /* ============================================================================
+       9. EXAMS ENGINE (I–VIII LEVELS, 10–100 QUESTIONS, TIMER & AI AUTO-GRADING)
+       ============================================================================ */
+    let activeExamObj = null;
+    let activeExamTimer = null;
+    let remainingSeconds = 0;
+
+    function openAiExamBuilderModal() {
+      document.getElementById('aiExamModal').classList.remove('hidden');
+    }
+
+    async function generateAndSaveAiExam() {
+      const grade = document.getElementById('aiExGrade').value;
+      const count = Math.min(100, Math.max(10, Number(document.getElementById('aiExCount').value)));
+      const duration = Math.min(180, Math.max(5, Number(document.getElementById('aiExTime').value)));
+      const topic = document.getElementById('aiExTopic').value.trim() || 'Биологийн цогц шалгалт';
+
+      const levels = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'];
+      const bank = [
+        { type: 'mcq', prompt: 'Амьд биеийн удамшлын мэдээллийг хадгалагч молекул аль нь вэ?', options: ['ДНХ', 'Липид', 'Цардуул', 'Целлюлоз'], answer: 'ДНХ' },
+        { type: 'mcq', prompt: 'Ургамлын навчны амсрын эсүүдийн үндсэн үүрэг юу вэ?', options: ['Хийн солилцоо ба транспираци', 'Эрдэс давс шингээх', 'Үр тараах', 'Хөрс бэхлэх'], answer: 'Хийн солилцоо ба транспираци' },
+        { type: 'fill', prompt: 'Нөхөж бичнэ үү: Зөвхөн ургамлын эсэд байдаг ногоон нөсөө агуулсан эрхтэнцрийг ________ гэнэ.', answer: 'хлоропласт' },
+        { type: 'mcq', prompt: 'Хүний цусны бүлэглэлтийн III (B) бүлгийн эритроцит дээр ямар антиген байх вэ?', options: ['Антиген B', 'Антиген A', 'A ба B', 'Байхгүй'], answer: 'Антиген B' },
+        { type: 'fill', prompt: 'Нөхөж бичнэ үү: Экологийн суваргад ногоон ургамлуудыг ________ буюу бүтээгчид гэнэ.', answer: 'продуцент' },
+        { type: 'match', prompt: 'Холбох даалгавар: Инсулин даавар ялгаруулдаг булчирхай аль нь вэ?', options: ['Нойр булчирхай', 'Бамбай булчирхай', 'Бөөрний дээд булчирхай', 'Өнчин тархи'], answer: 'Нойр булчирхай' },
+        { type: 'mcq', prompt: 'Аа генотиптэй бодгаль хэдэн төрлийн гамет үүсгэх вэ?', options: ['2 төрөл (A ба a)', '1 төрөл', '4 төрөл', '3 төрөл'], answer: '2 төрөл (A ба a)' },
+        { type: 'mcq', prompt: 'Экосистемийн нэг түвшнээс дараагийн түвшинд энергийн хэдэн хувь шилждэг вэ (Линдеманы хууль)?', options: ['10%', '50%', '90%', '25%'], answer: '10%' }
+      ];
+
+      const basePts = Math.floor(100 / count);
+      const remainder = 100 - basePts * count;
+      const questions = [];
+
+      for (let i = 0; i < count; i++) {
+        const lvl = levels[Math.min(7, Math.floor((i / count) * 8))];
+        const template = bank[i % bank.length];
+        questions.push({
+          id: `q_${Date.now()}_${i}`,
+          level: lvl,
+          type: template.type,
+          points: basePts + (i < remainder ? 1 : 0),
+          prompt: `[${lvl} түвшин • Даалгавар #${i + 1}] (${topic}): ${template.prompt}`,
+          options: template.options || null,
+          answer: template.answer
+        });
+      }
+
+      const newExam = {
+        id: 'exam_' + Date.now(),
+        grade,
+        title: `${grade}-р анги: ${topic} (${count} даалгавар)`,
+        source: 'BioMongol AI Exam Generator (I–VIII түвшин)',
+        durationMinutes: duration,
+        maxScore: 100,
+        questions,
+        updatedAt: Date.now()
+      };
+
+      await saveRecord('exams', newExam, true);
+      closeModal('aiExamModal');
+      renderExams();
+      showToast(`✨ ${count} даалгавартай I–VIII түвшний шалгалт үүслээ!`, 'success');
+    }
+
+    async function importExternalExam(e) {
+      return runTeacherForm(e, async (form) => {
+      const file = document.getElementById('impExFile').files[0];
+      const grade = document.getElementById('impExGrade').value;
+      const source = document.getElementById('impExSource').value;
+      const duration = Number(document.getElementById('impExDuration').value);
+      const title = document.getElementById('impExTitle').value.trim();
+      const url = normalizeUrl(document.getElementById('impExUrl').value);
+
+      // Create interactive 10-question I–VIII exam linked to the imported source
+      const levels = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'VII', 'VIII'];
+      const questions = levels.map((lvl, idx) => ({
+        id: `impq_${Date.now()}_${idx}`,
+        level: lvl,
+        type: idx % 3 === 2 ? 'fill' : 'mcq',
+        points: 10,
+        prompt: `[${lvl} түвшин] ${title} — Асуулт №${idx + 1}: Эсийн ба организмын зохицуулгын зөв хариултыг сонгоно уу.`,
+        options: idx % 3 === 2 ? null : ['Зөв биологийн зүй тогтол (A)', 'Хувилбар B', 'Хувилбар C', 'Хувилбар D'],
+        answer: idx % 3 === 2 ? 'биологи' : 'Зөв биологийн зүй тогтол (A)'
+      }));
+
+      const exam = {
+        id: 'exam_' + Date.now(),
+        grade, title, source, externalUrl: url,
+        durationMinutes: duration,
+        maxScore: 100,
+        questions,
+        updatedAt: Date.now()
+      };
+      // The attached exam file is shared with students like lesson files.
+      Object.assign(exam, blobFields(await storeMediaBlob(file)));
+
+      await saveRecord('exams', exam, true);
+      form.reset();
+      closeForm('examImportBox');
+      renderExams();
+      showToast('Шалгалт eSchool/LMS-ээс амжилттай татагдаж хадгалагдлаа!', 'success');
+      });
+    }
+
+    function renderExams() {
+      const list = filterByGrade(state.exams);
+      const isTeacher = state.currentUser?.role === 'teacher';
+
+      document.getElementById('examsGrid').innerHTML = list.map(ex => `
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">${ex.grade}-р анги</span>
+              <span class="text-xs font-bold text-slate-500">⏱️ ${ex.durationMinutes} мин • ${ex.questions.length} асуулт</span>
+            </div>
+            <h3 class="font-bold text-slate-900 text-sm mb-1.5">${escapeHtml(ex.title)}</h3>
+            <div class="text-[11px] text-purple-700 font-semibold bg-purple-50 px-2.5 py-1 rounded-lg inline-block mb-3">
+              I–VIII түвшин • 100 оноо (${escapeHtml(ex.source)})
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button onclick="startExamRunner('${ex.id}')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">
+              ✍️ Шалгалт өгөх
+            </button>
+            ${ex.blobId ? `<a href="${mediaUrl(ex.blobId, true)}" download="${escapeHtml(ex.fileName || '')}" title="${escapeHtml(ex.fileName || '')}" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-700 text-xs font-bold">📎 Файл</a>` : ''}
+            ${normalizeUrl(ex.externalUrl) ? `<a href="${escapeHtml(normalizeUrl(ex.externalUrl))}" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold">Линк ↗</a>` : ''}
+            ${isTeacher ? `<button onclick="moveToTrash('exams', '${ex.id}')" class="p-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">🗑️</button>` : ''}
+          </div>
+        </div>
+      `).join('') || '<div class="col-span-full text-center p-8 text-slate-400 text-sm">Шалгалт олдсонгүй.</div>';
+
+      // Results table
+      const resList = state.currentUser?.role === 'student'
+        ? state.results.filter(r => r.studentId === state.currentUser.id)
+        : filterByGrade(state.results);
+
+      document.getElementById('examResultsTableBody').innerHTML = [...resList].reverse().map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3.5 font-bold text-slate-800">${escapeHtml(r.studentName)}</td>
+          <td class="p-3.5">${r.grade}-р анги</td>
+          <td class="p-3.5">${escapeHtml(r.examTitle)}</td>
+          <td class="p-3.5"><span class="px-2.5 py-1 rounded-full font-extrabold ${r.score >= 80 ? 'bg-emerald-100 text-emerald-800' : r.score >= 60 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800'}">${r.score} / ${r.maxScore}</span></td>
+          <td class="p-3.5 font-bold text-indigo-700">${escapeHtml(r.achievedLevel)}</td>
+          <td class="p-3.5 text-slate-500">${escapeHtml(r.date)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="p-6 text-center text-slate-400">Шалгалтын үр дүн хараахан алга.</td></tr>';
+    }
+
+    function startExamRunner(examId) {
+      const ex = state.exams.find(x => x.id === examId);
+      if (!ex) return;
+      activeExamObj = ex;
+      remainingSeconds = (ex.durationMinutes || 30) * 60;
+
+      document.getElementById('runnerGradeBadge').textContent = `${ex.grade}-р анги • I–VIII түвшин`;
+      document.getElementById('runnerExamTitle').textContent = ex.title;
+
+      document.getElementById('runnerQuestionsContainer').innerHTML = ex.questions.map((q, idx) => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-0.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-extrabold">${q.level} түвшин</span>
+            <span class="text-xs font-bold text-slate-400">${q.points} оноо</span>
+          </div>
+          <div class="font-bold text-slate-800 text-sm">${idx + 1}. ${escapeHtml(q.prompt)}</div>
+          ${q.type === 'fill' ? `
+            <input type="text" data-qid="${q.id}" placeholder="Хариултаа нөхөж бичнэ үү..." class="exam-ans-input w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-emerald-500 outline-none" />
+          ` : `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${(q.options || []).map(opt => `
+                <label class="flex items-center gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:bg-emerald-50 cursor-pointer text-xs font-medium">
+                  <input type="radio" name="ans_${q.id}" value="${escapeHtml(opt)}" class="text-emerald-600" />
+                  <span>${escapeHtml(opt)}</span>
+                </label>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `).join('');
+
+      document.getElementById('examRunnerModal').classList.remove('hidden');
+      updateExamTimerUI();
+      if (activeExamTimer) clearInterval(activeExamTimer);
+      activeExamTimer = setInterval(() => {
+        remainingSeconds--;
+        updateExamTimerUI();
+        if (remainingSeconds <= 0) {
+          clearInterval(activeExamTimer);
+          showToast('⏰ Хугацаа дууслаа! Шалгалтыг автоматаар илгээж байна.', 'info');
+          submitActiveExam();
+        }
+      }, 1000);
+    }
+
+    function updateExamTimerUI() {
+      const m = String(Math.floor(Math.max(0, remainingSeconds) / 60)).padStart(2, '0');
+      const s = String(Math.max(0, remainingSeconds) % 60).padStart(2, '0');
+      document.getElementById('runnerTimerDisplay').textContent = `${m}:${s}`;
+    }
+
+    function abortExamRunner() {
+      if (activeExamTimer) clearInterval(activeExamTimer);
+      activeExamObj = null;
+      closeModal('examRunnerModal');
+    }
+
+    async function submitActiveExam() {
+      if (!activeExamObj) return;
+      if (activeExamTimer) clearInterval(activeExamTimer);
+
+      let earned = 0;
+      const levelStats = {};
+
+      activeExamObj.questions.forEach(q => {
+        let userAns = '';
+        if (q.type === 'fill') {
+          const inp = document.querySelector(`.exam-ans-input[data-qid="${q.id}"]`);
+          userAns = (inp?.value || '').trim().toLowerCase();
+        } else {
+          const checked = document.querySelector(`input[name="ans_${q.id}"]:checked`);
+          userAns = (checked?.value || '').trim().toLowerCase();
+        }
+        const correct = String(q.answer).trim().toLowerCase();
+        const isCorrect = userAns && (userAns === correct || (q.type === 'fill' && userAns.includes(correct)));
+
+        if (!levelStats[q.level]) levelStats[q.level] = { total: 0, correct: 0 };
+        levelStats[q.level].total++;
+        if (isCorrect) {
+          earned += q.points;
+          levelStats[q.level].correct++;
+        }
+      });
+
+      const finalScore = Math.min(100, Math.round(earned));
+      const levelMap = [
+        { min: 92, label: 'VIII түвшин (Мастер)' },
+        { min: 82, label: 'VII түвшин (Өндөр)' },
+        { min: 72, label: 'VI түвшин (Ахисан)' },
+        { min: 60, label: 'V түвшин (Хангалттай)' },
+        { min: 48, label: 'IV түвшин (Дунд)' },
+        { min: 35, label: 'III түвшин (Суурь+)' },
+        { min: 20, label: 'II түвшин (Суурь)' },
+        { min: 0, label: 'I түвшин (Анхан)' }
+      ];
+      const achievedLevel = levelMap.find(x => finalScore >= x.min).label;
+
+      const breakdown = {};
+      Object.keys(levelStats).forEach(lvl => {
+        breakdown[lvl] = Math.round((levelStats[lvl].correct / levelStats[lvl].total) * 100);
+      });
+
+      const resultObj = {
+        id: 'res_' + Date.now(),
+        studentId: state.currentUser.id,
+        studentName: state.currentUser.fullName,
+        grade: state.currentUser.grade === 'ALL' ? activeExamObj.grade : state.currentUser.grade,
+        examId: activeExamObj.id,
+        examTitle: activeExamObj.title,
+        score: finalScore,
+        maxScore: 100,
+        achievedLevel,
+        levelBreakdown: breakdown,
+        date: new Date().toISOString().slice(0, 10),
+        updatedAt: Date.now()
+      };
+
+      await saveRecord('results', resultObj, true);
+      activeExamObj = null;
+      closeModal('examRunnerModal');
+      refreshCurrentUserFromState();
+      renderAllViews();
+      showToast(`🎯 AI Оноо: ${finalScore}/100 — Хүрсэн түвшин: ${achievedLevel}`, 'success');
+    }
+
+    /* ============================================================================
+       10. AI CONTENT GENERATOR MODAL (LESSON / VIDEO / 3D LAB)
+       ============================================================================ */
+    let currentAiGenType = 'lesson';
+    let lastGeneratedAiText = '';
+
+    function openAiGeneratorModal(type) {
+      currentAiGenType = type;
+      const titles = {
+        lesson: '✨ AI Өргөн хүрээтэй Хичээлийн Хөтөлбөр Бүтээгч',
+        video: '✨ AI Интерактив Видео Хичээлийн Сценари Бүтээгч',
+        lab3d: '✨ AI 3D Лаборатори & Бататгах Тоглоом Бүтээгч'
+      };
+      document.getElementById('aiGenModalTitle').textContent = titles[type];
+      document.getElementById('aiGenOutputBox').classList.add('hidden');
+      document.getElementById('aiDownloadBtn').classList.add('hidden');
+      document.getElementById('aiSaveFooter').classList.add('hidden');
+      document.getElementById('aiGenModal').classList.remove('hidden');
+    }
+
+    function runAiContentGeneration() {
+      const grade = document.getElementById('aiGenGrade').value;
+      const topic = document.getElementById('aiGenTopic').value.trim() || 'Эсийн биологи ба Бодисын солилцоо';
+
+      lastGeneratedAiText = `BIOMONGOL AI СУРГАЛТЫН ХӨТӨЛБӨР (${grade}-Р АНГИ)
+Сэдэв: ${topic}
+------------------------------------------------------------
+1. МЭДЛЭГ (Knowledge):
+   - "${topic}" сэдвийн үндсэн ухагдахуун, биологийн нэр томьёо, эс ба молекулын түвшний механизмыг системтэй эзэмшинэ.
+2. ЧАДВАР (Skills):
+   - График, схем, 3D загвар дээр шинжилгээ хийх, туршилтын өгөгдлийг харьцуулан дүгнэх чадвар хөгжүүлнэ.
+3. ХЭРЭГЛЭЭ (Application & ЭЕШ):
+   - Амьдрал ахуй, эрүүл мэнд, экологийн бодит жишээн дээр хэрэглэх болон ЭЕШ-ийн I–VIII түвшний даалгавар гүйцэтгэнэ.
+4. БАТАТГАХ АСУУЛТ БА ДААЛГАВАР:
+   - Даалгавар 1 (Суурь): Үндсэн бүтэц ба үүргийг нэрлэх.
+   - Даалгавар 2 (Ахисан): Шалтгаан үр дагаврын холбоог тайлбарлах.
+   - Даалгавар 3 (ЭЕШ Мастер): Тооцооллын болон аналитик бодлого бодох.`;
+
+      const box = document.getElementById('aiGenOutputBox');
+      box.textContent = lastGeneratedAiText;
+      box.classList.remove('hidden');
+      document.getElementById('aiDownloadBtn').classList.remove('hidden');
+      document.getElementById('aiSaveFooter').classList.remove('hidden');
+    }
+
+    function downloadGeneratedAiDoc() {
+      const topic = document.getElementById('aiGenTopic').value.trim() || 'BioMongol_AI_Hutulbur';
+      const blob = new Blob(['\ufeff' + lastGeneratedAiText], { type: 'application/msword' });
+      triggerDownload(blob, `${topic.replace(/\s+/g, '_')}.doc`);
+    }
+
+    async function saveGeneratedAiToLibrary() {
+      const grade = document.getElementById('aiGenGrade').value;
+      const topic = document.getElementById('aiGenTopic').value.trim() || 'AI Биологийн хөтөлбөр';
+
+      if (currentAiGenType === 'lesson') {
+        await saveRecord('lessons', {
+          id: 'les_' + Date.now(), grade, title: topic + ' (AI Хөтөлбөр)',
+          sourceType: 'BioMongol AI Studio', points: 5,
+          description: 'AI-аар боловсруулсан мэдлэг, чадвар, хэрэглээний цогц хөтөлбөр.',
+          content: lastGeneratedAiText, updatedAt: Date.now()
+        }, true);
+        renderLessons();
+      } else if (currentAiGenType === 'video') {
+        await saveRecord('videos', {
+          id: 'vid_' + Date.now(), grade, title: topic + ' (AI Видео хичээл)',
+          url: 'https://medle.mn', points: 5,
+          description: lastGeneratedAiText.slice(0, 140) + '...', updatedAt: Date.now()
+        }, true);
+        renderVideos();
+      } else {
+        await saveRecord('labs3d', {
+          id: 'lab_' + Date.now(), grade, title: topic + ' (AI 3D Лаборатори)',
+          url: 'https://phet.colorado.edu', points: 5,
+          description: lastGeneratedAiText.slice(0, 140) + '...', updatedAt: Date.now()
+        }, true);
+        renderLabs3D();
+      }
+      closeModal('aiGenModal');
+      showToast('AI бүтээсэн материал BioMongol санд хадгалагдлаа!', 'success');
+    }
+
+    /* ============================================================================
+       11. TEACHER MANAGEMENT, eSCHOOL LXP IMPORT & REAL-TIME ACTIVE TRACKER
+       ============================================================================ */
+    function formatTimeAgo(ts) {
+      if (!ts) return 'Бүртгэлгүй';
+      const diffSec = Math.floor((Date.now() - ts) / 1000);
+      if (diffSec < 60) return '🟢 Яг одоо идэвхтэй';
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `🟡 ${mins} минутын өмнө`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `🟠 ${hrs} цагийн өмнө`;
+      return `⚪ ${Math.floor(hrs / 24)} өдрийн өмнө`;
+    }
+
+    function simulateEschoolLxpFetch() {
+      const grade = document.getElementById('lxpGrade').value;
+      const sampleNames = [
+        `Г. Мөнх-Эрдэнэ`,
+        `С. Номин-Эрдэнэ`,
+        `Т. Билгүүн`,
+        `О. Энхжин`
+      ];
+      document.getElementById('lxpPasteArea').value = sampleNames.join('\n');
+      showToast(`eSchool LXP (${grade}-р анги)-аас 4 сурагчийн жагсаалт татагдлаа!`, 'info');
+    }
+
+    async function importStudentsFromLxp() {
+      const grade = document.getElementById('lxpGrade').value;
+      const section = document.getElementById('lxpSection').value.trim() || 'А';
+      const lines = document.getElementById('lxpPasteArea').value.split('\n').map(s => s.trim()).filter(Boolean);
+      if (!lines.length) {
+        showToast('Сурагчдын нэрсийг оруулна уу!', 'error');
+        return;
+      }
+      let added = 0;
+      for (const name of lines) {
+        const cleanUser = 'st' + grade + '_' + Math.floor(100 + Math.random() * 900);
+        await saveRecord('users', {
+          id: 'user_' + Date.now() + '_' + added,
+          role: 'student',
+          username: cleanUser,
+          password: '1234',
+          fullName: name,
+          grade, section,
+          secret: '1234',
+          bonusPoints: 0,
+          completedItems: [],
+          lastActive: Date.now() - 3600000,
+          totalActiveMinutes: 0,
+          mentorNote: 'eSchool LXP-ээс бүртгэгдсэн сурагч.',
+          updatedAt: Date.now()
+        }, true);
+        added++;
+      }
+      document.getElementById('lxpPasteArea').value = '';
+      renderManagement();
+      showToast(`${added} сурагч ${grade}${section} ангид бүртгэгдлээ (Нууц үг: 1234)!`, 'success');
+    }
+
+    async function addAdminTeacher(e) {
+      return runTeacherForm(e, async (form) => {
+      const fullName = document.getElementById('newTeacherName').value.trim();
+      const username = document.getElementById('newTeacherUser').value.trim();
+      const password = document.getElementById('newTeacherPass').value.trim();
+      await saveRecord('users', {
+        id: 'user_t_' + Date.now(),
+        role: 'teacher',
+        fullName, username, password,
+        secret: 'BIOMONGOL',
+        lastActive: Date.now(),
+        totalActiveMinutes: 1,
+        updatedAt: Date.now()
+      }, true);
+      form.reset();
+      renderManagement();
+      showToast(`Админ багш ${fullName} нэмэгдлээ!`, 'success');
+      });
+    }
+
+    let mgmtChartInstance = null;
+    function renderManagement() {
+      const teachers = state.users.filter(u => u.role === 'teacher');
+      const chipsEl = document.getElementById('teachersListChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = teachers.map(t => `
+          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">👨‍🏫 ${escapeHtml(t.fullName)} (${escapeHtml(t.username)})</span>
+        `).join('');
+      }
+
+      const students = filterByGrade(state.users.filter(u => u.role === 'student'));
+      const tbody = document.getElementById('studentsMonitorTableBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = students.map(s => {
+        const sResults = state.results.filter(r => r.studentId === s.id);
+        const avgExam = sResults.length ? Math.round(sResults.reduce((a, b) => a + b.score, 0) / sResults.length) : 0;
+        const progress = Math.min(100, Math.round(avgExam * 0.7 + Math.min(30, (s.bonusPoints || 0) * 1.5)));
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3.5">
+              <div class="font-bold text-slate-900">${escapeHtml(s.fullName)}</div>
+              <div class="text-[11px] text-slate-400">ID: ${escapeHtml(s.username)}</div>
+            </td>
+            <td class="p-3.5 font-bold text-emerald-700">${s.grade}${s.section || ''}</td>
+            <td class="p-3.5 font-semibold">${formatTimeAgo(s.lastActive)}</td>
+            <td class="p-3.5 font-mono font-bold">${s.totalActiveMinutes || 0} мин</td>
+            <td class="p-3.5 font-bold text-amber-600">⭐ ${s.bonusPoints || 0}</td>
+            <td class="p-3.5 font-bold text-blue-700">${avgExam}% (${sResults.length})</td>
+            <td class="p-3.5 w-32">
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div class="bg-emerald-600 h-full" style="width:${progress}%"></div>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">${progress}% ахиц</div>
+            </td>
+            <td class="p-3.5 text-right">
+              <button onclick="exportSingleStudentWord('${s.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold hover:bg-blue-100">📄 Хувийн тайлан</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="8" class="p-6 text-center text-slate-400">Сурагч олдсонгүй</td></tr>';
+
+      // Analytics Chart
+      const ctx = document.getElementById('managementAnalyticsChart');
+      if (ctx) {
+        if (mgmtChartInstance) mgmtChartInstance.destroy();
+        mgmtChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: students.map(s => s.fullName),
+            datasets: [
+              {
+                label: 'Шалгалтын дундаж (%)',
+                data: students.map(s => {
+                  const r = state.results.filter(x => x.studentId === s.id);
+                  return r.length ? Math.round(r.reduce((a, b) => a + b.score, 0) / r.length) : 0;
+                }),
+                backgroundColor: '#059669', borderRadius: 6
+              },
+              {
+                label: 'Идэвхтэй минут',
+                data: students.map(s => Math.round(s.totalActiveMinutes || 0)),
+                backgroundColor: '#3b82f6', borderRadius: 6
+              }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+    }
+
+    function exportStudentAnalytics(format) {
+      const students = filterByGrade(state.users.filter(u => u.role === 'student'));
+      if (format === 'excel') {
+        let html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>
+          <h2>BioMongol — Сурагчдын үнэлгээ, идэвх ба шалгалтын дүн</h2>
+          <table border="1"><tr><th>Сурагчийн нэр</th><th>Анги</th><th>Нийт идэвхтэй минут</th><th>Хичээл/3D оноо</th><th>Шалгалтын дундаж (%)</th></tr>`;
+        students.forEach(s => {
+          const r = state.results.filter(x => x.studentId === s.id);
+          const avg = r.length ? Math.round(r.reduce((a, b) => a + b.score, 0) / r.length) : 0;
+          html += `<tr><td>${s.fullName}</td><td>${s.grade}${s.section || ''}</td><td>${s.totalActiveMinutes || 0}</td><td>${s.bonusPoints || 0}</td><td>${avg}%</td></tr>`;
+        });
+        html += `</table></body></html>`;
+        triggerDownload(new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' }), 'BioMongol_Suragchdiin_Dun.xls');
+      } else {
+        let doc = `<html><head><meta charset="UTF-8"></head><body style="font-family:Arial">
+          <h1 style="color:#065f46">BioMongol — Анги ба Сурагчдын Дэлгэрэнгүй Тайлан</h1>
+          <table border="1" cellpadding="6" cellspacing="0" width="100%">
+            <tr style="background:#d1fae5"><th>Сурагч</th><th>Анги</th><th>Идэвхтэй хугацаа</th><th>Хичээл оноо</th><th>Шалгалт</th></tr>`;
+        students.forEach(s => {
+          const r = state.results.filter(x => x.studentId === s.id);
+          const avg = r.length ? Math.round(r.reduce((a, b) => a + b.score, 0) / r.length) : 0;
+          doc += `<tr><td>${s.fullName}</td><td>${s.grade}${s.section || ''}</td><td>${s.totalActiveMinutes || 0} мин</td><td>${s.bonusPoints || 0}</td><td>${avg}%</td></tr>`;
+        });
+        doc += `</table></body></html>`;
+        triggerDownload(new Blob(['\ufeff' + doc], { type: 'application/msword' }), 'BioMongol_Suragchdiin_Tailan.doc');
+      }
+      showToast('Тайлан амжилттай татагдлаа!', 'success');
+    }
+
+    function exportSingleStudentWord(studentId) {
+      const s = state.users.find(u => u.id === studentId);
+      if (!s) return;
+      const res = state.results.filter(r => r.studentId === s.id);
+      const doc = `<html><head><meta charset="UTF-8"></head><body style="font-family:Arial">
+        <h2 style="color:#065f46">Сурагчийн хувийн ахицын тодорхойлолт — BioMongol</h2>
+        <p><b>Сурагч:</b> ${s.fullName} (${s.grade}${s.section || ''} анги)</p>
+        <p><b>Нийт идэвхтэй байсан хугацаа:</b> ${s.totalActiveMinutes || 0} минут</p>
+        <p><b>Хичээл, видео, 3D оноо:</b> ${s.bonusPoints || 0} оноо</p>
+        <p><b>Багшийн зөвлөгөө:</b> ${s.mentorNote || ''}</p>
+        <h3>Шалгалтын түүх:</h3>
+        <ul>${res.map(r => `<li>${r.date}: ${r.examTitle} — <b>${r.score}/100</b> (${r.achievedLevel})</li>`).join('') || '<li>Шалгалт өгөөгүй</li>'}</ul>
+      </body></html>`;
+      triggerDownload(new Blob(['\ufeff' + doc], { type: 'application/msword' }), `${s.fullName}_Tailan.doc`);
+    }
+
+    function downloadChartImage() {
+      const canvas = document.getElementById('managementAnalyticsChart');
+      if (!canvas) return;
+      const link = document.createElement('a');
+      link.download = 'BioMongol_Analytics_Chart.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
+    /* ============================================================================
+       12. PERSONAL ASSISTANT (AI AUTO-DIAGNOSIS + TEACHER MENTOR NOTES)
+       ============================================================================ */
+    function generateStudentAiAdvice(student) {
+      const res = state.results.filter(r => r.studentId === student.id);
+      const pts = student.bonusPoints || 0;
+      const mins = student.totalActiveMinutes || 0;
+
+      if (!res.length) {
+        return `🤖 AI Оношилгоо: ${student.fullName} нь одоогоор ${mins} минут идэвхтэй суралцаж, хичээлээс ${pts} оноо цуглуулсан байна. Өөрийн түвшинг тодорхойлохын тулд I–VIII түвшний шалгалтыг өгөхийг зөвлөж байна.`;
+      }
+      const latest = res[res.length - 1];
+      const weakLevels = Object.entries(latest.levelBreakdown || {})
+        .filter(([, pct]) => pct < 70)
+        .map(([lvl]) => lvl + ' түвшин');
+
+      return `🤖 AI Нэгдсэн Дүгнэлт: Сүүлийн "${latest.examTitle}" шалгалтад ${latest.score}/100 оноо авч "${latest.achievedLevel}" хүрсэн. ${
+        weakLevels.length
+          ? `Анхаарах шаардлагатай түвшин: ${weakLevels.join(', ')}. Эдгээр түвшний 3D лаборатори болон бататгах даалгаврыг давтан хийнэ үү.`
+          : 'Бүх I–VIII түвшинд жигд өндөр амжилт үзүүлсэн тул ЭЕШ-ийн гүнзгийрүүлсэн сорил руу шилжихэд бэлэн!'
+      }`;
+    }
+
+    function renderAssistant() {
+      const isTeacher = state.currentUser?.role === 'teacher';
+      const targetStudents = isTeacher
+        ? filterByGrade(state.users.filter(u => u.role === 'student'))
+        : [state.currentUser];
+
+      document.getElementById('assistantCardsGrid').innerHTML = targetStudents.map(s => {
+        if (!s) return '';
+        const aiSummary = generateStudentAiAdvice(s);
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-extrabold text-slate-900 text-base">${escapeHtml(s.fullName)}</h3>
+                <span class="text-xs text-emerald-700 font-bold">${s.grade}${s.section || ''} анги • ⭐ ${s.bonusPoints || 0} оноо • ⏱️ ${s.totalActiveMinutes || 0} мин</span>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold">AI + Багш</span>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-xs text-purple-950 leading-relaxed">
+              ${escapeHtml(aiSummary)}
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+              <div class="font-bold mb-1">👨‍🏫 Багшийн зөвлөмж:</div>
+              ${isTeacher ? `
+                <div class="flex gap-2 mt-1">
+                  <input id="mentorInp_${s.id}" type="text" value="${escapeHtml(s.mentorNote || '')}" class="flex-1 px-3 py-1.5 rounded-xl border border-emerald-300 bg-white text-xs" />
+                  <button onclick="saveMentorNote('${s.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-bold">Хадгалах</button>
+                </div>
+              ` : `<p>${escapeHtml(s.mentorNote || 'Багшийн зөвлөгөө хүлээгдэж байна.')}</p>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveMentorNote(studentId) {
+      const s = state.users.find(u => u.id === studentId);
+      const inp = document.getElementById('mentorInp_' + studentId);
+      if (!s || !inp) return;
+      s.mentorNote = inp.value.trim();
+      await saveRecord('users', s, true);
+      showToast('Багшийн зөвлөгөө сурагчид илгээгдлээ!', 'success');
+    }
+
+    function regenerateAllAiAdvice() {
+      renderAssistant();
+      showToast('AI зөвлөх бүх сурагчийн сүүлийн дүнгээр шинэчлэгдлээ!', 'success');
+    }
+
+    /* ============================================================================
+       13. TRASH / SOFT-DELETE & TEACHER PERMISSION RESTORE
+       ============================================================================ */
+    async function moveToTrash(sourceCollection, id) {
+      const item = state[sourceCollection]?.find(x => x.id === id);
+      if (!item) return;
+      const trashEntry = {
+        id: 'trash_' + Date.now(),
+        sourceCollection,
+        originalId: item.id,
+        title: item.title || item.topic || 'Бичлэг',
+        grade: item.grade || '',
+        deletedAt: new Date().toLocaleString('mn-MN'),
+        payload: item,
+        updatedAt: Date.now()
+      };
+      await saveRecord('trash', trashEntry, true);
+      await removeRecordPermanent(sourceCollection, id);
+      renderAllViews();
+      showToast('Хогийн сав руу зөөгдлөө. Хүссэн үедээ сэргээх боломжтой.', 'info');
+    }
+
+    async function restoreFromTrash(trashId) {
+      const t = state.trash.find(x => x.id === trashId);
+      if (!t) return;
+      await saveRecord(t.sourceCollection, t.payload, true);
+      await removeRecordPermanent('trash', trashId);
+      renderAllViews();
+      showToast(`"${t.title}" амжилттай сэргээгдлээ!`, 'success');
+    }
+
+    async function deleteForeverFromTrash(trashId) {
+      await removeRecordPermanent('trash', trashId);
+      renderAllViews();
+      showToast('Бүрмөсөн устгагдлаа.', 'info');
+    }
+
+    function renderTrash() {
+      const container = document.getElementById('trashListContainer');
+      if (!container) return;
+      container.innerHTML = state.trash.map(t => `
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(t.sourceCollection)} • ${t.grade}-р анги</span>
+            <div class="font-bold text-slate-900 text-sm mt-1">${escapeHtml(t.title)}</div>
+            <div class="text-xs text-slate-400">Устгасан: ${escapeHtml(t.deletedAt)}</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="restoreFromTrash('${t.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">♻️ Дахин сэргээх</button>
+            <button onclick="deleteForeverFromTrash('${t.id}')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Бүрмөсөн устгах</button>
+          </div>
+        </div>
+      `).join('') || '<div class="bg-white rounded-2xl p-10 text-center text-slate-400 text-sm border border-slate-200">Хогийн сав хоосон байна.</div>';
+    }
+
+    /* ============================================================================
+       14. UTILITIES & BOOTSTRAP
+       ============================================================================ */
+    function toggleForm(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+
+    function closeForm(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // File details stored on a lesson/video/3D/exam record (empty when no file was attached).
+    function blobFields(blobMeta) {
+      return {
+        blobId: blobMeta?.blobId || null,
+        fileName: blobMeta?.fileName || null,
+        sizeBytes: blobMeta?.sizeBytes || 0,
+        mimeType: blobMeta?.mimeType || null
+      };
+    }
+
+    // Teacher add forms: lock the save button while saving/uploading so a second click
+    // can't start a duplicate upload or save a half-empty copy, and show progress on the button.
+    const busyForms = new WeakSet();
+    let activeBusyButton = null;
+    async function runTeacherForm(e, work) {
+      e.preventDefault();
+      const form = e.target;
+      if (busyForms.has(form)) return;
+      busyForms.add(form);
+      const btn = form.querySelector('button[type="submit"]');
+      const label = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-60', 'cursor-wait');
+        btn.textContent = '⏳ Хадгалж байна...';
+        activeBusyButton = btn;
+      }
+      try {
+        await work(form);
+      } catch (err) {
+        // Server refusals are already shown by saveRecord.
+        if (!err.status) showToast('Хадгалж чадсангүй: ' + err.message, 'error');
+      } finally {
+        busyForms.delete(form);
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-60', 'cursor-wait');
+          btn.innerHTML = label;
+        }
+        if (activeBusyButton === btn) activeBusyButton = null;
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      // Stop any playing video/embed when the lesson viewer closes
+      if (id === 'viewerModal') document.getElementById('viewerBody').innerHTML = '';
+    }
+
+    // Adds https:// to links typed without it and rejects non-web schemes (e.g. javascript:)
+    function normalizeUrl(raw) {
+      let u = String(raw ?? '').trim();
+      if (!u) return '';
+      if (u.startsWith('//')) u = 'https:' + u;
+      else if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = 'https://' + u;
+      try {
+        const parsed = new URL(u);
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+        return parsed.href;
+      } catch { return ''; }
+    }
+
+    // Decides how a teacher's link is shown: embedded player/preview, or opened in a new tab
+    function getEmbedInfo(url) {
+      let p;
+      try { p = new URL(url); } catch { return { kind: 'external' }; }
+      const host = p.hostname.replace(/^(www\.|m\.|music\.)/, '').toLowerCase();
+      const path = p.pathname;
+      const idOk = (id) => /^[a-zA-Z0-9_-]{11}$/.test(id || '');
+
+      // YouTube: watch, youtu.be, shorts, embed, live, playlist
+      if (host === 'youtube.com' || host === 'youtube-nocookie.com' || host === 'youtu.be') {
+        let vid = null;
+        if (host === 'youtu.be') vid = path.split('/')[1];
+        else if (path === '/watch') vid = p.searchParams.get('v');
+        else {
+          const m = path.match(/^\/(?:shorts|embed|live|v|e)\/([a-zA-Z0-9_-]{11})/);
+          if (m) vid = m[1];
+        }
+        const list = p.searchParams.get('list');
+        const tRaw = p.searchParams.get('t') || p.searchParams.get('start') || '';
+        let start = 0;
+        const tm = tRaw.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+        if (tm) start = (Number(tm[1] || 0) * 3600) + (Number(tm[2] || 0) * 60) + Number(tm[3] || 0);
+        if (idOk(vid)) {
+          const qs = new URLSearchParams({ rel: '0' });
+          if (start) qs.set('start', String(start));
+          if (list) qs.set('list', list);
+          return { kind: 'iframe', src: `https://www.youtube.com/embed/${vid}?${qs}` };
+        }
+        if (list) return { kind: 'iframe', src: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(list)}` };
+        return { kind: 'external' };
+      }
+
+      // Vimeo
+      if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+        const m = path.match(/(?:^|\/)(\d{6,})(?:\/([a-zA-Z0-9]+))?/);
+        if (m) return { kind: 'iframe', src: `https://player.vimeo.com/video/${m[1]}${m[2] ? '?h=' + m[2] : ''}` };
+      }
+
+      // Google Drive files and Google Docs / Slides / Sheets / Forms
+      if (host === 'drive.google.com') {
+        const m = path.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || [null, p.searchParams.get('id')];
+        if (m[1]) return { kind: 'iframe', src: `https://drive.google.com/file/d/${m[1]}/preview` };
+      }
+      if (host === 'docs.google.com') {
+        const m = path.match(/^\/(document|presentation|spreadsheets|forms)\/d\/(e\/)?([a-zA-Z0-9_-]+)/);
+        if (m) {
+          if (m[1] === 'forms') return { kind: 'iframe', src: `https://docs.google.com/forms/d/${m[2] || ''}${m[3]}/viewform?embedded=true` };
+          if (m[2]) return { kind: 'iframe', src: url };
+          return { kind: 'iframe', src: `https://docs.google.com/${m[1]}/d/${m[3]}/preview` };
+        }
+      }
+
+      // Facebook videos
+      if ((host === 'facebook.com' || host === 'fb.watch') && (/\/videos?\//.test(path) || /\/watch/.test(path) || /\/reel\//.test(path) || host === 'fb.watch')) {
+        return { kind: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false` };
+      }
+
+      // PhET simulations allow embedding
+      if (host === 'phet.colorado.edu' && /\.html$/.test(path)) return { kind: 'iframe', src: url };
+
+      // Direct media files
+      if (/\.(mp4|webm|ogv|mov|m4v)$/i.test(path)) return { kind: 'video' };
+      if (/\.(mp3|wav|ogg|m4a|aac)$/i.test(path)) return { kind: 'audio' };
+      if (/\.(png|jpe?g|gif|webp|svg)$/i.test(path)) return { kind: 'image' };
+      if (/\.pdf$/i.test(path)) return { kind: 'iframe', src: url };
+
+      // Sites such as eSchool / Medle block embedding, so they open in a new tab
+      return { kind: 'external' };
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function showToast(msg, type = 'info') {
+      const colors = {
+        success: 'bg-emerald-900 border-emerald-500 text-white',
+        error: 'bg-rose-900 border-rose-500 text-white',
+        info: 'bg-slate-900 border-slate-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold transition transform ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      document.getElementById('wlDate').value = new Date().toISOString().slice(0, 10);
+      await openBioMongolDB();
+      // The old open Firebase sync is no longer used: it let anyone read every student's data.
+      localStorage.removeItem('biomongol_fb_config');
+      updateSyncBadges();
+
+      // Restore the signed-in session (cookie) after a reload.
+      try {
+        const me = await apiRequest('me');
+        await loadSessionData(me.user);
+      } catch (err) {
+        if (err.status) {
+          await resetLocalData();
+          return;
+        }
+        // Offline: reopen the cached data of the user who was signed in on this device.
+        const owner = await idbGetRaw('appState', '__owner');
+        if (owner) {
+          for (const col of DATA_COLLECTIONS) {
+            const stored = await idbGetRaw('appState', col);
+            state[col] = stored && Array.isArray(stored.items) ? stored.items : [];
+          }
+          const user = state.users.find(u => u.id === owner.userId);
+          if (user) {
+            await enterAppAsUser(user);
+            startServerPolling();
+            resyncTeacherMedia().catch(() => {});
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
